@@ -1,0 +1,410 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* JSS Civic-Fintech Light Theme — Surface & Ink (DESIGN.md) */
+  --surface-base: #F8FAFC;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F1F5F9;
+  --ink-primary: #0F172A;
+  --ink-secondary: #475569;
+  --ink-muted: #59677A;
+
+  /* JSS Brand & Institutional Accent (DESIGN.md) */
+  --brand-primary: #0A4F9D;
+  --brand-deep: #073A74;
+  --brand-bright: #0D63C4;
+  --brand-tint: #EFF6FF;
+  --brand-gradient: linear-gradient(135deg, #073A74 0%, #0A4F9D 55%, #0D63C4 100%);
+  --brand-cta-gradient: linear-gradient(135deg, #0A4F9D 0%, #073A74 100%);
+  --accent-gold: #FBBF24;
+  --accent-gold-ink: #78350F;
+
+  /* Tax Semantic Status Tokens (DESIGN.md & Blueprint §6.1) */
+  --status-success: #059669;
+  --status-success-tint: #ECFDF5;
+  --status-success-border: #A7F3D0;
+  --status-warning: #D97706;
+  --status-warning-tint: #FFFBEB;
+  --status-warning-border: #FDE68A;
+  --status-danger: #E11D48;
+  --status-danger-tint: #FFF1F2;
+  --status-danger-border: #FECDD3;
+
+  /* Borders, Elevation & Inspector Surface */
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --inspector-bg: #020617;
+  --inspector-ink: #E2E8F0;
+  --jss-shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --jss-shadow-brand: 0 4px 14px 0 rgba(10, 79, 157, 0.28);
+
+  /* JSS Shape Scale (DESIGN.md) */
+  --jss-radius-sm: 0.5rem;
+  --jss-radius-md: 0.75rem;
+  --jss-radius-lg: 1rem;
+  --jss-radius-xl: 1.25rem;
+  --jss-radius-full: 9999px;
+
+  /* JSS Page Layout Padding (16px mobile -> 24px tablet -> 32px desktop) */
+  --jss-page-px: 1rem;
+  --jss-page-py: 1.25rem;
+
+  /* JSS Typography Scale (DESIGN.md — Single Font: Inter) */
+  --jss-font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --jss-text-page-title: 1.125rem;
+  --jss-text-section-heading: 0.875rem;
+  --jss-text-body: 0.8125rem;
+  --jss-text-caption: 0.6875rem;
+  --jss-text-amount-hero: 1.25rem;
+
+  /* Operate-Mode Motion Tokens (150–250ms exponential ease-out) */
+  --jss-duration-fast: 150ms;
+  --jss-duration-base: 200ms;
+  --jss-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* @reui base-nova semantic bindings aligned to JSS Light Theme */
+  --background: var(--surface-base);
+  --foreground: var(--ink-primary);
+  --card: var(--surface-card);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--ink-primary);
+  --primary: var(--brand-primary);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--surface-subtle);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-subtle);
+  --accent-foreground: var(--ink-primary);
+  --destructive: var(--status-danger);
+  --destructive-foreground: #9F1239;
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--brand-primary);
+  --focus: var(--brand-primary);
+  --focus-foreground: #FFFFFF;
+  --success: var(--status-success);
+  --success-foreground: #065F46;
+  --info: var(--brand-primary);
+  --info-foreground: var(--brand-deep);
+  --warning: var(--status-warning);
+  --warning-foreground: var(--accent-gold-ink);
+  --invert: var(--inspector-bg);
+  --invert-foreground: var(--inspector-ink);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --jss-page-px: 1.5rem;
+    --jss-page-py: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --jss-page-px: 2rem;
+    --jss-page-py: 2rem;
+  }
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: var(--color-red-600);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --focus: oklch(0.623 0.214 259.815);
+  --focus-foreground: oklch(1 0 0);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-600);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-400);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-400);
+  --invert: var(--color-zinc-700);
+  --invert-foreground: var(--color-zinc-50);
+}
+
+@theme inline {
+  /* @reui base-nova radius scale */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* JSS DESIGN.md radius utilities */
+  --radius-jss-sm: var(--jss-radius-sm);
+  --radius-jss-md: var(--jss-radius-md);
+  --radius-jss-lg: var(--jss-radius-lg);
+  --radius-jss-xl: var(--jss-radius-xl);
+
+  /* @reui base-nova color bindings */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-focus: var(--focus);
+  --color-focus-foreground: var(--focus-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-invert: var(--invert);
+  --color-invert-foreground: var(--invert-foreground);
+
+  /* JSS Civic-Fintech Tailwind v4 Theme Aliases */
+  --color-surface-base: var(--surface-base);
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-tint: var(--brand-tint);
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-gold-ink: var(--accent-gold-ink);
+  --color-status-success: var(--status-success);
+  --color-status-success-tint: var(--status-success-tint);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-tint: var(--status-warning-tint);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-tint: var(--status-danger-tint);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-inspector-bg: var(--inspector-bg);
+  --color-inspector-ink: var(--inspector-ink);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    caret-color: var(--brand-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a) {
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--brand-primary) 16%, transparent);
+    color: var(--brand-deep);
+  }
+
+  .dark,
+  .bg-inspector-bg,
+  [data-inspector-terminal] {
+    caret-color: var(--brand-bright);
+  }
+
+  .dark ::selection,
+  .bg-inspector-bg ::selection,
+  [data-inspector-terminal] ::selection {
+    background-color: color-mix(in srgb, var(--brand-bright) 38%, transparent);
+    color: #FFFFFF;
+  }
+}
+
+/* Custom Scrollbar tuned to JSS Civic-Fintech palette */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+.dark ::-webkit-scrollbar-thumb,
+.bg-inspector-bg ::-webkit-scrollbar-thumb,
+[data-inspector-terminal] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover,
+.bg-inspector-bg ::-webkit-scrollbar-thumb:hover,
+[data-inspector-terminal] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.52);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/* Shared JSS Page Padding Utilities (Applied Consistently Across All Pages) */
+@utility jss-page-px {
+  padding-inline-start: max(var(--jss-page-px), env(safe-area-inset-left));
+  padding-inline-end: max(var(--jss-page-px), env(safe-area-inset-right));
+}
+
+@utility jss-page-py {
+  padding-block: var(--jss-page-py);
+}
+
+/* Shared JSS Surface & Typography Utilities (Single Font: Inter + Tabular Numerals) */
+.font-tabular,
+.font-mono-tabular {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
+.jss-gradient-header {
+  background: var(--brand-gradient);
+}
+
+.jss-gradient-cta {
+  background: var(--brand-cta-gradient);
+}
+
+.jss-card-elevation {
+  box-shadow: var(--jss-shadow-card);
+}
+
+.jss-brand-elevation,
+.jss-brand-glow {
+  box-shadow: var(--jss-shadow-brand);
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print Support for Official e-SKKP Document */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-family: var(--font-sans) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .print-hidden,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-eskkp-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-color: #CBD5E1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

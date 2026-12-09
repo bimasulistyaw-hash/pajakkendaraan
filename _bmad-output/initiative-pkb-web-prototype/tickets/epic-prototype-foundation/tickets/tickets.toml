@@ -1,0 +1,56 @@
+# Epic 1 stories: Pondasi Aplikasi Statis, ERD Canvas (#/erd), Design System ReUI, dan Lapisan Mock Kontrak
+
+[[entry]]
+id = 1
+type = "story"
+title = "Inisialisasi Vite + React + TypeScript + Tailwind v4, ReUI base-nova, dan Mermaid"
+description = "Menyiapkan project scaffold Vite SPA, konfigurasi Tailwind v4, components.json dengan registry @reui base-nova, pustaka mermaid, hash router awal (#/ dan #/erd), serta menginstall komponen UI inti."
+verify = "Menjalankan npm run dev menampilkan halaman App Shell awal dengan Button, Badge, Sheet, dan Alert dari @reui tanpa error import atau CSS, dan TypeScript mendukung import ?raw."
+covers = ["R2"]
+after = []
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Bangun Halaman Interactive ERD Canvas (#/erd) & Sample Data 27 Tabel (Pra-Design Token Gate)"
+description = "Mengadaptasi references/ErdCanvasPage.jsx ke TypeScript (src/features/erd/ErdCanvasPage.tsx + ErdTableDrawer.tsx) yang memuat docs/ERD.md?raw (27 tabel, 6 swimlane, filter 6 prefiks, pan/zoom/fit) dan src/data/erdSampleData.ts (sample rows seluruh 27 tabel dengan NIK masked 347101******0002), dapat diakses lebih awal di #/erd untuk review & kunci arsitektur backend sebelum masuk Design Tokens."
+verify = "Membuka #/erd merender seluruh 27 entitas & 6 swimlane tanpa error Mermaid, filter kategori/swimlane bekerja mulus, klik tabel membuka ErdTableDrawer (#/erd?table=...) tanpa plaintext NIK, serta npx tsc --noEmit & npm run build lulus."
+covers = ["R6"]
+after = [1]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Setup Design Tokens JSS, Tipografi, dan Optimasi Aset SVG Resmi"
+description = "Menerapkan variabel CSS tokens DESIGN.md, font Plus Jakarta Sans & JetBrains Mono, serta memuat logo Pemda DIY dan Bank BPD DIY ke dalam komponen brand shell setelah gerbang #/erd disetujui."
+verify = "Header JSS dan footer mitra Bank BPD DIY merender aset SVG resmi dengan kontras dan ukuran proporsional di viewport 390px dan 1280px."
+covers = ["R1", "R3"]
+after = [5]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Bangun Kontrak TypeScript, Mock Tax Adapter, dan Transaction State Machine"
+description = "Membuat interface API v2/v1 yang selaras dengan docs/ERD.md, dataset mock kendaraan AB 2481 XZ dan AB 1892 YQ, reducer state machine resmi, serta session store dinamis (termasuk route #/erd dan #/design-system) beserta pencatat event API trace."
+verify = "Unit test / verifikasi runtime membuktikan hanya transisi state machine yang sah yang diterima dan mock adapter mengembalikan payload sesuai kontrak Blueprint Optimal dan docs/ERD.md."
+covers = ["R4", "R10"]
+after = [5]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Bangun Variant Registry (src/components/ds/) & Halaman Showcase Dev-Only (#/design-system)"
+description = "Menyiapkan arsitektur Design System Variant Registry (<category>-var<n>) di src/components/ds/ dan halaman showcase dev-only #/design-system lengkap dengan Copy Variant ID, filter kategori, & toggle preview 390px vs Full Width."
+verify = "Mengakses #/design-system menampilkan token DESIGN.md (warna, tipografi, radius, spasi, aset SVG) dan panel showcase interaktif yang siap menampung varian komponen dari Epic 2 tanpa tautan di UI warga."
+covers = ["R5"]
+after = [2]
+hitl = false
+risk = "low"

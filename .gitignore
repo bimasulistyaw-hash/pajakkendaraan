@@ -1,0 +1,14 @@
+# Installed AI agent skills (existing and future installations)
+skills/
+.skills/
+**/.*/skills
+skills-lock.json
+.skill-lock.json
+
+# Node & Vite build artifacts
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+

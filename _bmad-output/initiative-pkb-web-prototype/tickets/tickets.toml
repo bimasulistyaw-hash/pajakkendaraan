@@ -1,0 +1,24 @@
+# Initiative breakdown: Prototype Website Statis Layanan PKB JSS
+
+[[epic]]
+id = 1
+slug = "epic-prototype-foundation"
+title = "Pondasi Aplikasi Statis, ERD Canvas (#/erd), Design System ReUI, dan Lapisan Mock Kontrak"
+description = "Repo Vite + React + TS + Tailwind v4 terpasang dengan registry resmi @reui (base-nova) + mermaid, Interactive ERD Canvas (#/erd) pra-Design Token untuk mengunci skema backend, design tokens JSS, aset SVG resmi, state machine, dan mock adapter API."
+covers = ["R1", "R2", "R3", "R4", "R10", "R11", "R12"]
+
+[[epic]]
+id = 2
+slug = "epic-pkb-core-flow"
+title = "Implementasi 6 Layar Inti Layanan PKB Responsif (FIFO hingga e-SKKP)"
+description = "Seluruh alur warga dari Daftar Kendaraan hingga Dokumen e-SKKP Sah berjalan interaktif mobile-first & desktop adaptif termasuk state EXPIRED, CANCELLED, dan update status lunas per sesi."
+covers = ["R5", "R6", "R7", "R8"]
+after = [{ epic = 1, needs = "Shell layout responsif, registry @reui base-nova, state machine, dan mockTaxService" }]
+
+[[epic]]
+id = 3
+slug = "epic-inspector-handover"
+title = "Seamless Dev/API Inspector Drawer dan Kesiapan Handover FE/BE"
+description = "Drawer Dev/API Inspector tertutup default dengan pemicu seamless, live state & payload trace, kontrol simulasi/reset sesi, serta QA responsif & build statis."
+covers = ["R9", "R10"]
+after = [{ epic = 2, needs = "Alur 6 layar inti terhubung penuh ke transaction state machine dan event trace log" }]

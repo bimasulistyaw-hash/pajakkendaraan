@@ -1,0 +1,23 @@
+# Epic 3 stories: Seamless Dev/API Inspector Drawer dan Kesiapan Handover FE/BE
+
+[[entry]]
+id = 1
+type = "story"
+title = "Bangun Seamless Trigger, DevInspectorSheet, & Pintu Eksklusif #/erd dan #/design-system"
+description = "Membuat trigger footer halus (+ shortcut Ctrl/Cmd+Shift+I) dan Sheet drawer tertutup default berisi State Machine badge, Tabs Payload Trace, Timeline/Stepper 6 langkah, tombol simulasi & reset, serta dua tombol UI eksklusif pembuka #/erd (Ctrl/Cmd+Shift+E) dan #/design-system (Ctrl/Cmd+Shift+D)."
+verify = "Halaman awal warga bersih tanpa link ERD maupun Design System; membuka Sheet menampilkan trace API real-time, tombol Reset, tombol Buka ERD Canvas yang menavigasi ke #/erd, dan tombol Buka Design System yang menavigasi ke #/design-system."
+covers = ["R1", "R2"]
+after = ["2.4"]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Refactor sweep, Audit DS-First Mutation, & Verifikasi Build Statis Handover"
+description = "Melakukan audit kebersihan TypeScript, memastikan nol styling komponen ad-hoc di src/features/pkb/ (semua melewati src/components/ds/), nol plaintext NIK di erdSampleData.ts maupun mockVehicles.ts, verifikasi viewport 390px/768px/1280px pada Layar 1-6, #/erd, dan #/design-system, serta uji output dist/."
+verify = "npx tsc --noEmit dan npm run build berhasil bersih, seluruh komponen ter-render identik di front-office dan #/design-system tanpa alert/confirm native, dan #/erd merender 27 tabel tanpa error console."
+covers = ["R3"]
+after = [1]
+hitl = false
+risk = "low"

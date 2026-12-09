@@ -1,0 +1,45 @@
+# Epic 2 stories: Implementasi 6 Layar Inti Layanan PKB Responsif (FIFO hingga e-SKKP)
+
+[[entry]]
+id = 1
+type = "story"
+title = "Implementasi Layar 1 (Daftar Kendaraan) & Layar 2 (Tahun Pajak FIFO & Riwayat) via Variant DS"
+description = "Mendesain varian komponen (card-var1..4, btn-var1..2, badge-var1..4, alert-var1, dialog-var1) di src/components/ds/, mendaftarkannya ke #/design-system, lalu merangkai Screen 1 dan Screen 2 tanpa styling ad-hoc."
+verify = "Pengguna dapat memilih AB 2481 XZ atau AB 1892 YQ menuju Screen 2, membuka arsip e-SKKP, dan keluar ke JSS via AlertDialog; seluruh varian tampil live di #/design-system."
+covers = ["R1"]
+after = ["1.2", "1.3", "1.4"]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Implementasi Layar 3 (Rincian Billing Resmi & Samsat Lock Notice)"
+description = "Mengekstrak card-var5, alert-var2, dan table-var1 ke src/components/ds/ + #/design-system, lalu membangun Screen 3 dengan breakdown biaya resmi dan transisi loading billing lock."
+verify = "Rincian nominal akumulasi (Rp 750.000) dan berjalan (Rp 2.450.000) tampil akurat 2-kolom di desktop, card-var5 & table-var1 tampil di #/design-system, dan klik bayar memicu BILLING_LOCKED -> QRIS_GENERATED."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Implementasi Layar 4 (Dynamic QRIS BPD DIY, Countdown 15m, Cancel & Expired)"
+description = "Mengekstrak card-var6 (QRIS) & btn-var3 ke src/components/ds/ + #/design-system, lalu membangun Screen 4 berisi QRIS ASPI, timer 15:00, Cek Status, Batalkan (AlertDialog), EXPIRED, serta trigger simulasi discreet."
+verify = "Timer berjalan mundur, aksi Batalkan melepaskan lock via AlertDialog, state EXPIRED mengizinkan generate QRIS baru, dan varian Screen 4 tampil lengkap di #/design-system."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Implementasi Layar 5 (Sukses), Layar 6 (e-SKKP Sah), & Pembaruan Sesi Lunas"
+description = "Mengekstrak varian kertas e-SKKP (card-var6 official), table-var2, dan dialog-var2 ke src/components/ds/ + #/design-system, lalu membangun Screen 5-6 beserta pembaruan status kendaraan lunas di sesi."
+verify = "Setelah simulasi bayar sukses, Screen 5 dan e-SKKP tampil akurat, kembali ke Layar 1 memperlihatkan status LUNAS dengan arsip baru, dan seluruh varian Screen 5-6 terdaftar di #/design-system."
+covers = ["R4"]
+after = [3]
+hitl = false
+risk = "medium"
