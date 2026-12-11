@@ -5,6 +5,7 @@ import vehicleCarIconUrl from '../../assets/vehicle-category-car.png'
 import vehicleMotorcycleIconUrl from '../../assets/vehicle-category-motorcycle.png'
 import vehicleMotorcycleOnDeepUrl from '../../assets/vehicle-category-motorcycle-on-deep.png'
 import qrisLogoUrl from '../../assets/qris-standar-nasional.png'
+import gpnLogoUrl from '../../assets/gpn-logo.svg'
 
 /**
  * Static asset URLs for official Pemda D.I. Yogyakarta, Bank BPD DIY marks,
@@ -20,6 +21,7 @@ export {
   vehicleMotorcycleIconUrl,
   vehicleMotorcycleOnDeepUrl,
   qrisLogoUrl,
+  gpnLogoUrl,
 }
 
 export interface BrandAssetMetadata {
@@ -104,4 +106,23 @@ export const BRAND_ASSETS = {
     optimizationNote:
       'Logo resmi QRIS Standar Pembayaran Nasional (410x66 px, rasio 6.21:1) terpusat pada header kartu QRIS.',
   },
-} as const satisfies Record<'pemdaDiy' | 'bankBpdDiy' | 'heroMascot' | 'qris', BrandAssetMetadata>
+  gpn: {
+    url: gpnLogoUrl,
+    alt: 'Logo Resmi GPN — Gerbang Pembayaran Nasional',
+    aspectRatio: '397 / 508',
+    width: 397,
+    height: 508,
+    recommendedClass: 'h-7 w-auto shrink-0 object-contain select-none sm:h-8',
+    loading: 'eager',
+    decoding: 'async',
+    dimensions: {
+      cardHeader: 'h-7 w-auto sm:h-8',
+      showcase: 'h-12 w-auto',
+    },
+    optimizationNote:
+      'Pure vector SVG hasil konversi langsung stream PostScript resmi GPN (397x508, ~4.6 KB) untuk header kanan kartu QRIS.',
+  },
+} as const satisfies Record<
+  'pemdaDiy' | 'bankBpdDiy' | 'heroMascot' | 'qris' | 'gpn',
+  BrandAssetMetadata
+>

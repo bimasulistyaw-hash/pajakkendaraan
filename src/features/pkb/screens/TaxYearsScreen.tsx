@@ -193,7 +193,6 @@ export function TaxYearsScreen() {
             }
           }}
           billingDetail={billingDetail}
-          vehicle={selectedVehicle}
           isSubmitting={isPayLocked}
           loadingText={modalLoadingText}
           errorMessage={lastError}

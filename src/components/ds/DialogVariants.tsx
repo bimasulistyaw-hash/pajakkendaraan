@@ -55,7 +55,7 @@ import type {
 import { AlertVar2 } from './AlertVariants'
 import { BadgeVar1, BadgeVar2, BadgeVar3, BadgeVar4 } from './BadgeVariants'
 import { BtnVar1, BtnVar2, BtnVar3, type DsVariantMeta } from './ButtonVariants'
-import { CardVar5, CardVar11 } from './CardVariants'
+import { CardVar5 } from './CardVariants'
 import { TableVar1 } from './TableVariants'
 
 export type DialogVariantId =
@@ -126,10 +126,10 @@ export const DIALOG_VARIANT_META: readonly DsVariantMeta<DialogVariantId>[] = [
     id: 'dialog-var7',
     name: 'Billing Detail Confirmation Dialog',
     category: 'Dialogs',
-    reuiBase: 'Dialog (base-nova) + card-var11 + table-var1 + card-var5',
+    reuiBase: 'Dialog (base-nova) + table-var1 + card-var5',
     usedInScreens: ['Layar 2 (Pilih Tahun Pajak — Klik Bayar)'],
     description:
-      'Modal resmi ReUI untuk meninjau Rincian Tagihan Resmi (identitas objek pajak, 4 komponen tagihan, dan total tagihan) beserta tombol Bayar dengan QRIS langsung dari halaman Pilih Tahun Pajak.',
+      'Modal resmi ReUI untuk meninjau Rincian Tagihan Resmi (4 komponen tagihan dan total tagihan) beserta tombol Bayar dengan QRIS langsung dari halaman Pilih Tahun Pajak.',
   },
 ] as const
 
@@ -982,10 +982,6 @@ export interface DialogVar7Props {
   onOpenChange?: (open: boolean) => void
   trigger?: React.ReactElement
   billingDetail: BillingDetailResponse
-  vehicle?: Pick<
-    VehicleSummary,
-    'merk' | 'tipe' | 'jenis'
-  > | null
   isSubmitting?: boolean
   loadingText?: string
   errorMessage?: string | null
@@ -996,14 +992,13 @@ export interface DialogVar7Props {
 /**
  * `dialog-var7` — Modal Rincian Tagihan Resmi berbasis `@reui` `Dialog` (`base-nova`).
  * Dibuka saat warga menekan `Bayar` pada halaman Pilih Tahun Pajak dan memuat
- * `card-var11`, `table-var1`, `card-var5`, serta CTA Bayar dengan QRIS.
+ * `table-var1`, `card-var5`, serta CTA Bayar dengan QRIS.
  */
 export function DialogVar7({
   open,
   onOpenChange,
   trigger,
   billingDetail,
-  vehicle,
   isSubmitting = false,
   loadingText = 'Mengunci Tagihan Samsat...',
   errorMessage,
@@ -1046,14 +1041,6 @@ export function DialogVar7({
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
-          <CardVar11
-            nopol={billingDetail.nopol}
-            merk={vehicle?.merk}
-            tipe={vehicle?.tipe}
-            jenis={vehicle?.jenis}
-            periode={billingDetail.periode}
-          />
-
           <section aria-labelledby="modal-billing-components-heading" className="min-w-0 space-y-2.5">
             <h3
               id="modal-billing-components-heading"

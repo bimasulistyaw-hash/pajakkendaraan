@@ -7,6 +7,7 @@ import {
   Clock,
   Copy,
   Database,
+  Home,
   Palette,
   RotateCcw,
   ShieldCheck,
@@ -44,6 +45,7 @@ import {
   TimelineTitle,
 } from '@/components/reui/timeline'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Sheet,
@@ -54,6 +56,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn, formatCountdown, formatRupiah, isMaskedNik } from '@/lib/utils'
 import { usePkbSession, useQrisCountdown } from '@/state/usePkbSession'
@@ -358,6 +361,7 @@ export function DevInspectorSheet() {
   const {
     isInspectorOpen,
     setInspectorOpen,
+    activeRoute,
     navigateToRoute,
     citizenProfile,
     selectedVehicle,
@@ -372,6 +376,8 @@ export function DevInspectorSheet() {
     stepNarratives,
     traceLogs,
     clearTraceLogs,
+    isHomepageEmptySimulated,
+    setHomepageEmptySimulated,
     isSimulatingPayment,
     simulatePaymentSuccess,
     accelerateExpiryTo,
@@ -410,6 +416,11 @@ export function DevInspectorSheet() {
   const handleOpenDesignSystem = useCallback(() => {
     setInspectorOpen(false)
     navigateToRoute('design-system')
+  }, [navigateToRoute, setInspectorOpen])
+
+  const handleOpenVehicles = useCallback(() => {
+    setInspectorOpen(false)
+    navigateToRoute('vehicles')
   }, [navigateToRoute, setInspectorOpen])
 
   const handleStepperChange = useCallback(
@@ -988,6 +999,103 @@ export function DevInspectorSheet() {
                       </dd>
                     </div>
                   </dl>
+                </section>
+
+                {/* Simulasi State Beranda (#/vehicles) */}
+                <section
+                  aria-label="Simulasi State Beranda"
+                  className="space-y-2.5 border-t border-[var(--border-default)] pt-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-xs font-bold text-[var(--ink-primary)]">
+                      Simulasi State Beranda (#/vehicles)
+                    </h2>
+                    {isHomepageEmptySimulated ? (
+                      <BadgeVar3 size="sm" dot>
+                        Empty State · 0 Tagihan
+                      </BadgeVar3>
+                    ) : (
+                      <BadgeVar1 tone="brand" size="sm" dot>
+                        Ada Data
+                      </BadgeVar1>
+                    )}
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Ubah tampilan daftar tagihan pada beranda secara
+                    non-destruktif tanpa menghapus dataset kendaraan aktif.
+                  </p>
+
+                  <div className="space-y-3 rounded-[var(--jss-radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <Label
+                        htmlFor="sim-homepage-empty-switch"
+                        className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 text-left"
+                      >
+                        <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                          Simulasikan Empty State (0 Tagihan)
+                        </span>
+                        <span className="text-[11px] font-normal leading-snug text-[var(--ink-secondary)]">
+                          {isHomepageEmptySimulated
+                            ? 'Menampilkan EmptyVar1 pada bagian Tagihan akan datang.'
+                            : 'Menampilkan daftar tagihan kendaraan aktif dari Samsat DIY.'}
+                        </span>
+                      </Label>
+                      <Switch
+                        id="sim-homepage-empty-switch"
+                        checked={isHomepageEmptySimulated}
+                        onCheckedChange={(checked) =>
+                          setHomepageEmptySimulated(Boolean(checked))
+                        }
+                        aria-label="Simulasikan Empty State 0 Tagihan di Beranda"
+                      />
+                    </div>
+
+                    <div
+                      role="group"
+                      aria-label="Pilih mode tampilan beranda"
+                      className="grid grid-cols-2 gap-1 rounded-[var(--jss-radius-sm)] border border-[var(--border-default)] bg-[var(--surface-card)] p-1"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={!isHomepageEmptySimulated}
+                        onClick={() => setHomepageEmptySimulated(false)}
+                        className={cn(
+                          'min-h-9 rounded-[calc(var(--jss-radius-sm)-2px)] border px-2.5 py-1.5 text-xs font-semibold transition-colors duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)]',
+                          !isHomepageEmptySimulated
+                            ? 'border-[color-mix(in_srgb,var(--brand-primary)_28%,transparent)] bg-[var(--brand-tint)] text-[var(--brand-primary)]'
+                            : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                        )}
+                      >
+                        Ada Data
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={isHomepageEmptySimulated}
+                        onClick={() => setHomepageEmptySimulated(true)}
+                        className={cn(
+                          'min-h-9 rounded-[calc(var(--jss-radius-sm)-2px)] border px-2.5 py-1.5 text-xs font-semibold transition-colors duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)]',
+                          isHomepageEmptySimulated
+                            ? 'border-[color-mix(in_srgb,var(--brand-primary)_28%,transparent)] bg-[var(--brand-tint)] text-[var(--brand-primary)]'
+                            : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                        )}
+                      >
+                        Empty State (0 Tagihan)
+                      </button>
+                    </div>
+
+                    {activeRoute !== 'vehicles' ? (
+                      <BtnVar2
+                        tone="brand"
+                        fullWidth
+                        leftIcon={<Home className="size-4" />}
+                        onClick={handleOpenVehicles}
+                        className="min-h-9 py-1.5 text-xs"
+                      >
+                        Buka Beranda
+                      </BtnVar2>
+                    ) : null}
+                  </div>
                 </section>
 
                 {/* Aksi 1: Simulasi Pembayaran QRIS Sukses */}

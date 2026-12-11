@@ -326,6 +326,8 @@ export interface PkbSessionContextValue {
   isInspectorOpen: boolean
   setInspectorOpen: (open: boolean) => void
   toggleInspector: () => void
+  isHomepageEmptySimulated: boolean
+  setHomepageEmptySimulated: (empty: boolean) => void
   traceLogs: readonly TraceLogEntry[]
   appendTraceLog: (params: {
     type: TraceLogEntry['type']
@@ -377,6 +379,7 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
 
   // AD-5: DevInspectorSheet WAJIB tertutup secara default saat aplikasi dimuat
   const [isInspectorOpen, setInspectorOpen] = useState(false)
+  const [isHomepageEmptySimulated, setIsHomepageEmptySimulatedState] = useState(false)
   const [inspectedFlowStep, setInspectedFlowStep] = useState<IntegrationStepNumber | null>(null)
   const [traceLogs, setTraceLogs] = useState<TraceLogEntry[]>(() =>
     isObservableTaxService(service) ? [...service.getTraceBuffer()] : [],
@@ -412,6 +415,8 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   machineStateRef.current = machineState
   const vehiclesRef = useRef(vehicles)
   vehiclesRef.current = vehicles
+  const isHomepageEmptySimulatedRef = useRef(isHomepageEmptySimulated)
+  isHomepageEmptySimulatedRef.current = isHomepageEmptySimulated
 
   const appendTraceLog = useCallback(
     (params: {
@@ -960,6 +965,26 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
     [appendTraceLog],
   )
 
+  const setHomepageEmptySimulated = useCallback(
+    (empty: boolean) => {
+      if (isHomepageEmptySimulatedRef.current === empty) return
+      isHomepageEmptySimulatedRef.current = empty
+      setIsHomepageEmptySimulatedState(empty)
+      appendTraceLog({
+        type: 'INQUIRY',
+        actor: 'Dev Inspector (Mode Prototype)',
+        message: empty
+          ? 'Preview beranda (#/vehicles) diubah ke Empty State (0 Tagihan) tanpa menghapus dataset.'
+          : 'Preview beranda (#/vehicles) dikembalikan ke mode Ada Data.',
+        payload: {
+          route: '#/vehicles',
+          isHomepageEmptySimulated: empty,
+        },
+      })
+    },
+    [appendTraceLog],
+  )
+
   const resetSession = useCallback(async () => {
     setQrisExpiresAtMs(null)
     setActiveDocument(null)
@@ -968,6 +993,8 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
     setYearsReturnRoute('vehicles')
     setDocumentReturnRoute('years')
     setInspectedFlowStep(null)
+    isHomepageEmptySimulatedRef.current = false
+    setIsHomepageEmptySimulatedState(false)
     setLastError(null)
     isCreatingBillingRef.current = false
     isSimulatingPaymentRef.current = false
@@ -1050,6 +1077,8 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
       isInspectorOpen,
       setInspectorOpen,
       toggleInspector,
+      isHomepageEmptySimulated,
+      setHomepageEmptySimulated,
       traceLogs,
       appendTraceLog,
       clearTraceLogs,
@@ -1101,6 +1130,8 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
       returnHome,
       isInspectorOpen,
       toggleInspector,
+      isHomepageEmptySimulated,
+      setHomepageEmptySimulated,
       traceLogs,
       appendTraceLog,
       clearTraceLogs,

@@ -4,8 +4,10 @@ import { toast } from 'sonner'
 import {
   BRAND_ASSETS,
   bankBpdDiyUrl,
+  gpnLogoUrl,
   heroMascotUrl,
   pemdaEmblemUrl,
+  qrisLogoUrl,
 } from '@/assets/brand'
 import { cn } from '@/lib/utils'
 
@@ -862,6 +864,65 @@ export function FoundationTokensSection() {
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
               {BRAND_ASSETS.heroMascot.optimizationNote}
+            </p>
+          </div>
+
+          {/* QRIS Standar Nasional Logo */}
+          <div className="min-w-0 space-y-3 rounded-[var(--jss-radius-md)] bg-[var(--surface-base)] p-4">
+            <div className="flex flex-col gap-3">
+              <div className="flex min-h-20 items-center justify-center rounded-[var(--jss-radius-md)] bg-[var(--surface-card)] px-4 py-3">
+                <img
+                  src={qrisLogoUrl}
+                  alt={BRAND_ASSETS.qris.alt}
+                  width={BRAND_ASSETS.qris.width}
+                  height={BRAND_ASSETS.qris.height}
+                  loading="eager"
+                  decoding="async"
+                  className={BRAND_ASSETS.qris.dimensions.showcase}
+                />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="text-xs font-bold text-[var(--ink-primary)]">
+                  qris-standar-nasional.png
+                </div>
+                <div className="font-tabular text-[11px] text-[var(--brand-deep)]">
+                  qrisLogoUrl · rasio {BRAND_ASSETS.qris.aspectRatio}
+                </div>
+                <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                  {BRAND_ASSETS.qris.optimizationNote}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* GPN Pure Vector Logo */}
+          <div className="min-w-0 space-y-3 rounded-[var(--jss-radius-md)] bg-[var(--surface-base)] p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[var(--jss-radius-md)] bg-[var(--surface-card)] p-2">
+                <img
+                  src={gpnLogoUrl}
+                  alt={BRAND_ASSETS.gpn.alt}
+                  width={BRAND_ASSETS.gpn.width}
+                  height={BRAND_ASSETS.gpn.height}
+                  loading="eager"
+                  decoding="async"
+                  className={BRAND_ASSETS.gpn.dimensions.showcase}
+                />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="text-xs font-bold text-[var(--ink-primary)]">
+                  gpn-logo.svg
+                </div>
+                <div className="font-tabular text-[11px] text-[var(--brand-deep)]">
+                  gpnLogoUrl · rasio {BRAND_ASSETS.gpn.aspectRatio}
+                </div>
+                <div className="font-tabular text-[11px] text-[var(--ink-muted)]">
+                  header kanan card-var6
+                </div>
+              </div>
+            </div>
+            <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+              {BRAND_ASSETS.gpn.optimizationNote}
             </p>
           </div>
         </div>

@@ -9,7 +9,6 @@ export {
   CardVar8,
   CardVar9,
   CardVar10,
-  CardVar11,
   CARD_VARIANT_META,
   type CardVar1Props,
   type CardVar2Props,
@@ -24,9 +23,15 @@ export {
   type CardVar8Props,
   type CardVar9Props,
   type CardVar10Props,
-  type CardVar11Props,
   type CardVariantId,
 } from './CardVariants'
+
+export {
+  EmptyVar1,
+  EMPTY_VARIANT_META,
+  type EmptyVar1Props,
+  type EmptyVariantId,
+} from './EmptyVariants'
 
 export {
   BtnVar1,
@@ -125,12 +130,14 @@ import { BADGE_VARIANT_META } from './BadgeVariants'
 import { BUTTON_VARIANT_META, type DsVariantMeta } from './ButtonVariants'
 import { CARD_VARIANT_META } from './CardVariants'
 import { DIALOG_VARIANT_META } from './DialogVariants'
+import { EMPTY_VARIANT_META } from './EmptyVariants'
 import { INPUT_VARIANT_META } from './InputVariants'
 import { PAGINATION_VARIANT_META } from './PaginationVariants'
 import { TABLE_VARIANT_META } from './TableVariants'
 
 export const SHARED_DS_VARIANT_META: readonly DsVariantMeta[] = [
   ...CARD_VARIANT_META,
+  ...EMPTY_VARIANT_META,
   ...BUTTON_VARIANT_META,
   ...INPUT_VARIANT_META,
   ...PAGINATION_VARIANT_META,

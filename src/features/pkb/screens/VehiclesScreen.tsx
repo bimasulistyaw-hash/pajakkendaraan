@@ -9,11 +9,11 @@ import {
 } from 'lucide-react'
 import {
   AlertVar2,
-  AlertVar3,
   BtnVar2,
   CardVar1,
   CardVar7,
   CardVar8,
+  EmptyVar1,
   InputVar1,
 } from '@/components/ds'
 import { Frame, FramePanel } from '@/components/reui/frame'
@@ -31,6 +31,7 @@ export function VehiclesScreen() {
   const {
     citizenProfile,
     vehicles,
+    isHomepageEmptySimulated,
     isLoadingVehicles,
     isLoadingTaxYears,
     lastError,
@@ -48,18 +49,23 @@ export function VehiclesScreen() {
     [vehicles],
   )
 
+  const effectiveUpcomingVehicles = useMemo(
+    () => (isHomepageEmptySimulated ? [] : upcomingVehicles),
+    [isHomepageEmptySimulated, upcomingVehicles],
+  )
+
   const normalizedQuery = normalizeNopol(searchQuery)
   const filteredUpcomingVehicles = useMemo(() => {
-    if (!normalizedQuery) return upcomingVehicles
+    if (!normalizedQuery) return effectiveUpcomingVehicles
     const rawLower = searchQuery.trim().toLowerCase()
-    return upcomingVehicles.filter((vehicle) => {
+    return effectiveUpcomingVehicles.filter((vehicle) => {
       const nopolMatch = normalizeNopol(vehicle.nopol).includes(normalizedQuery)
       const labelMatch = `${vehicle.merk} ${vehicle.tipe}`
         .toLowerCase()
         .includes(rawLower)
       return nopolMatch || labelMatch
     })
-  }, [normalizedQuery, searchQuery, upcomingVehicles])
+  }, [effectiveUpcomingVehicles, normalizedQuery, searchQuery])
 
   const handleJumpToBills = useCallback(() => {
     setSearchQuery('')
@@ -75,10 +81,12 @@ export function VehiclesScreen() {
   const showSkeleton = isLoadingVehicles && vehicles.length === 0
   const hasNoVehicles = !isLoadingVehicles && vehicles.length === 0
   const allVehiclesPaid =
-    !isLoadingVehicles && vehicles.length > 0 && upcomingVehicles.length === 0
+    !isLoadingVehicles &&
+    (isHomepageEmptySimulated ||
+      (vehicles.length > 0 && upcomingVehicles.length === 0))
   const isSearchEmpty =
     !showSkeleton &&
-    upcomingVehicles.length > 0 &&
+    effectiveUpcomingVehicles.length > 0 &&
     filteredUpcomingVehicles.length === 0
 
   return (
@@ -210,20 +218,23 @@ export function VehiclesScreen() {
             </FramePanel>
           </Frame>
         ) : allVehiclesPaid ? (
-          <div className="space-y-3">
-            <AlertVar3
-              title="Seluruh Tagihan Pajak Kendaraan Lunas"
-              description="Tidak ada tagihan pajak akan datang saat ini. Anda dapat melihat status kendaraan di Daftar Kendaraan atau mengunduh e-SKKP di Riwayat Transaksi."
-            />
-            <div className="flex flex-wrap gap-2.5">
-              <BtnVar2 tone="brand" onClick={() => void openTransactionHistory()}>
-                Buka Riwayat Transaksi
-              </BtnVar2>
-              <BtnVar2 tone="neutral" onClick={openAllVehicles}>
-                Lihat Daftar Kendaraan
-              </BtnVar2>
-            </div>
-          </div>
+          <EmptyVar1
+            title="Tidak Ada Tagihan Pajak Aktif"
+            description="Tidak ada kewajiban PKB yang jatuh tempo saat ini. Anda dapat mengecek riwayat transaksi lunas beserta e-SKKP atau melihat daftar seluruh kendaraan terdaftar."
+            actions={
+              <>
+                <BtnVar2
+                  tone="brand"
+                  onClick={() => void openTransactionHistory()}
+                >
+                  Buka Riwayat Transaksi
+                </BtnVar2>
+                <BtnVar2 tone="neutral" onClick={openAllVehicles}>
+                  Lihat Daftar Kendaraan
+                </BtnVar2>
+              </>
+            }
+          />
         ) : isSearchEmpty ? (
           <Frame spacing="sm">
             <FramePanel

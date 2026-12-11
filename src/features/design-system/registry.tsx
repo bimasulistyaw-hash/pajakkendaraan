@@ -46,7 +46,6 @@ import {
   CardVar8,
   CardVar9,
   CardVar10,
-  CardVar11,
   DIALOG_VARIANT_META,
   DialogVar1,
   DialogVar2,
@@ -55,6 +54,8 @@ import {
   DialogVar5,
   DialogVar6,
   DialogVar7,
+  EMPTY_VARIANT_META,
+  EmptyVar1,
   INPUT_VARIANT_META,
   InputVar1,
   InputVar2,
@@ -342,9 +343,6 @@ function CardVar6InteractivePreview() {
               mode="qris"
               qrString={SAMPLE_QR_STRING}
               totalNominal={750000}
-              billingSamsatId="BILL-DIY-9812"
-              nopol="AB 2481 XZ"
-              periodeLabel="2025 & 2026"
               formattedCountdown={qrisState === 'active' ? '14:59' : '00:00'}
               isExpired={qrisState === 'expired'}
             />
@@ -899,18 +897,31 @@ export const DESIGN_SYSTEM_VARIANTS: readonly DesignSystemVariantEntry[] = [
   ),
 
   createEntry(
-    findMeta(CARD_VARIANT_META, 'card-var11'),
+    findMeta(EMPTY_VARIANT_META, 'empty-var1'),
     'Cards',
-    ['Ringkasan Objek Pajak', 'Periode Tagihan'],
+    ['Default (Stacked Cards)', 'Filter Kosong + Aksi Reset'],
     () => (
-      <div className="min-w-0 max-w-xl">
-        <CardVar11
-          nopol={SAMPLE_VEHICLE_ARREARS.nopol}
-          merk={SAMPLE_VEHICLE_ARREARS.merk}
-          tipe={SAMPLE_VEHICLE_ARREARS.tipe}
-          jenis={SAMPLE_VEHICLE_ARREARS.jenis}
-          periode="2025 - 2026"
-        />
+      <div className="min-w-0 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <PreviewStateGroup label="Default Kosong">
+          <EmptyVar1
+            title="Belum ada kendaraan terdaftar"
+            description="Kendaraan atas nama NIK Anda akan tampil di sini setelah sinkronisasi Samsat DIY selesai."
+          />
+        </PreviewStateGroup>
+        <PreviewStateGroup label="Hasil Pencarian Kosong + Aksi Reset">
+          <EmptyVar1
+            title="Kendaraan tidak ditemukan"
+            description="Tidak ada nomor polisi yang cocok dengan kata kunci atau filter jenis kendaraan aktif."
+            actions={
+              <BtnVar2
+                tone="brand"
+                onClick={() => toast.info('Filter pencarian direset')}
+              >
+                Reset Filter
+              </BtnVar2>
+            }
+          />
+        </PreviewStateGroup>
       </div>
     )
   ),
@@ -1213,7 +1224,6 @@ export const DESIGN_SYSTEM_VARIANTS: readonly DesignSystemVariantEntry[] = [
         </p>
         <DialogVar7
           billingDetail={SAMPLE_DETAIL_ACCUMULATED}
-          vehicle={SAMPLE_VEHICLE_ARREARS}
           onConfirmPay={() => {
             toast.success('Simulasi: Lanjut terbitkan Dynamic QRIS Bank BPD DIY')
           }}

@@ -169,11 +169,8 @@ export function QrisScreen() {
         mode="qris"
         qrString={activeBilling.qr_string}
         totalNominal={activeBilling.total_nominal}
-        billingSamsatId={activeBilling.billing_samsat_id}
         merchantName={activeBilling.merchant_display ?? 'SAMSAT PROVINSI DIY'}
         nmid={activeBilling.nmid ?? 'ID1020039281920'}
-        nopol={activeBilling.nopol}
-        periodeLabel={activeBilling.periode}
         isExpired={isExpired}
         countdownSlot={
           <QrisCountdownLeaf

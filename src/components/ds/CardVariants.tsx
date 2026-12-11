@@ -9,6 +9,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react'
 import {
   BRAND_ASSETS,
+  gpnLogoUrl,
   heroMascotUrl,
   pemdaEmblemUrl,
   qrisLogoUrl,
@@ -55,7 +56,6 @@ export type CardVariantId =
   | 'card-var8'
   | 'card-var9'
   | 'card-var10'
-  | 'card-var11'
 
 export const CARD_VARIANT_META: readonly DsVariantMeta<CardVariantId>[] = [
   {
@@ -147,15 +147,6 @@ export const CARD_VARIANT_META: readonly DsVariantMeta<CardVariantId>[] = [
     usedInScreens: ['Layar 2 (Pilih Tahun Pajak #/years/:nopol)'],
     description:
       'Kartu ringkasan kendaraan berlatar gradien biru JSS dengan tipografi putih kontras tinggi (model, nopol tabular, jatuh tempo) dan ilustrasi kendaraan 3D on-deep di sisi kanan.',
-  },
-  {
-    id: 'card-var11',
-    name: 'Billing Object Identity Card',
-    category: 'Cards',
-    reuiBase: 'Card (base-nova) + badge-var1',
-    usedInScreens: ['Modal Rincian Tagihan Resmi (Pilih Tahun Pajak)'],
-    description:
-      'Kartu identitas objek pajak ringkas untuk modal rincian tagihan dengan ikon 3D kategori, nama kendaraan, nopol biru tabular, dan lencana periode.',
   },
 ] as const
 
@@ -1013,7 +1004,7 @@ export interface CardVar6QrisProps {
   mode: 'qris'
   qrString: string
   totalNominal: number
-  billingSamsatId: string
+  billingSamsatId?: string
   merchantName?: string
   nmid?: string
   /** Slot leaf untuk countdown timer agar tick 1 detik tidak me-rerender kartu QRIS. */
@@ -1042,15 +1033,12 @@ export type CardVar6Props = CardVar6QrisProps | CardVar6EskkpProps
 function CardVar6Qris({
   qrString,
   totalNominal,
-  billingSamsatId,
   merchantName = 'SAMSAT PROVINSI DIY',
   nmid = 'ID1020039281920',
   countdownSlot,
   formattedCountdown = '15:00',
   isCountdownUrgent = false,
   isExpired = false,
-  nopol,
-  periodeLabel,
   className,
 }: CardVar6QrisProps) {
   return (
@@ -1062,8 +1050,8 @@ function CardVar6Qris({
         className
       )}
     >
-      {/* Header Resmi Standar Nasional QRIS Terpusat */}
-      <div className="flex items-center justify-center border-b border-[var(--border-default)] px-4 py-3.5">
+      {/* Header Resmi Standar Nasional QRIS (Kiri) & GPN (Kanan) */}
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-default)] px-4 py-3.5">
         <img
           src={qrisLogoUrl}
           alt={BRAND_ASSETS.qris.alt}
@@ -1071,73 +1059,60 @@ function CardVar6Qris({
           height={BRAND_ASSETS.qris.height}
           loading={BRAND_ASSETS.qris.loading}
           decoding={BRAND_ASSETS.qris.decoding}
-          className="h-6 w-auto max-w-full object-contain select-none sm:h-7"
+          className="h-5 w-auto max-w-[11.5rem] object-contain select-none sm:h-6"
+        />
+        <img
+          src={gpnLogoUrl}
+          alt={BRAND_ASSETS.gpn.alt}
+          width={BRAND_ASSETS.gpn.width}
+          height={BRAND_ASSETS.gpn.height}
+          loading={BRAND_ASSETS.gpn.loading}
+          decoding={BRAND_ASSETS.gpn.decoding}
+          className="h-7 w-auto shrink-0 object-contain select-none sm:h-8"
         />
       </div>
 
       {/* Merchant Identity, QR SVG Canvas, & Nominal */}
       <CardContent className="flex min-w-0 flex-col items-center px-4 py-5 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-primary)]">
+        <p className="text-[length:var(--jss-text-section-heading)] font-bold uppercase tracking-[0.02em] leading-[1.4] text-[var(--ink-primary)] sm:text-base">
           {merchantName}
         </p>
-        <p className="mt-0.5 font-tabular text-[11px] font-normal text-[var(--ink-muted)]">
+        <p className="mt-1 font-tabular text-[length:var(--jss-text-body)] font-medium leading-[1.5] text-[var(--ink-secondary)]">
           NMID: {nmid}
         </p>
 
         <MemoizedQrisSvgBlock qrString={qrString} isExpired={isExpired} />
 
-        <div className="mt-4 w-full border-t border-[var(--border-default)]/75 pt-3.5">
+        <div className="mt-4 w-full">
           <span className="block text-[11px] font-medium text-[var(--ink-secondary)]">
             Nominal Pembayaran
           </span>
           <p className="mt-0.5 font-tabular text-xl font-bold tracking-[-0.02em] text-[var(--brand-primary)] sm:text-2xl">
             {formatRupiah(totalNominal)}
           </p>
-          {nopol || periodeLabel ? (
-            <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-              {nopol ? (
-                <span className="font-tabular font-semibold tracking-[0.02em] text-[var(--ink-primary)]">
-                  {nopol}
-                </span>
-              ) : null}
-              {nopol && periodeLabel ? <span aria-hidden="true"> · </span> : null}
-              {periodeLabel ? <span>Periode {periodeLabel}</span> : null}
-            </p>
-          ) : null}
         </div>
       </CardContent>
 
-      {/* Billing Code & Countdown Strip */}
-      <div className="grid grid-cols-2 items-center gap-3 border-t border-[var(--border-default)] bg-[var(--surface-base)] px-4 py-3.5">
-        <div className="min-w-0">
-          <span className="block text-[11px] font-normal text-[var(--ink-muted)]">
-            Kode Billing Samsat
-          </span>
-          <span className="mt-0.5 block truncate font-tabular text-xs font-semibold text-[var(--brand-deep)] sm:text-[13px]">
-            {billingSamsatId}
-          </span>
-        </div>
-
-        <div className="min-w-0 text-right">
-          <span className="block text-[11px] font-normal text-[var(--ink-muted)]">
-            Batas Waktu Bayar
-          </span>
-          <div className="mt-0.5">
-            {countdownSlot ?? (
-              <span
-                aria-live="polite"
-                className={cn(
-                  'inline-flex items-center justify-end gap-1.5 font-tabular text-sm font-bold',
-                  isExpired || isCountdownUrgent
-                    ? 'text-[#BE123C]'
-                    : 'text-[#92400E]'
-                )}
-              >
-                <Clock className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{isExpired ? '00:00' : formattedCountdown}</span>
-              </span>
-            )}
-          </div>
+      {/* Batas Waktu Bayar Strip */}
+      <div className="flex items-center justify-between gap-3 border-t border-[var(--border-default)] bg-[var(--surface-base)] px-4 py-3">
+        <span className="text-xs font-medium text-[var(--ink-secondary)]">
+          Batas Waktu Bayar
+        </span>
+        <div className="shrink-0">
+          {countdownSlot ?? (
+            <span
+              aria-live="polite"
+              className={cn(
+                'inline-flex items-center justify-end gap-1.5 font-tabular text-sm font-bold',
+                isExpired || isCountdownUrgent
+                  ? 'text-[#BE123C]'
+                  : 'text-[#92400E]'
+              )}
+            >
+              <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{isExpired ? '00:00' : formattedCountdown}</span>
+            </span>
+          )}
         </div>
       </div>
     </Card>
@@ -1714,85 +1689,6 @@ export function CardVar10({ vehicle, className }: CardVar10Props) {
             </dd>
           </div>
         </dl>
-      </CardContent>
-    </Card>
-  )
-}
-
-/* -------------------------------------------------------------------------- */
-/* card-var11: Billing Object Identity Card (Modal Rincian Tagihan)           */
-/* -------------------------------------------------------------------------- */
-
-export interface CardVar11Props {
-  nopol: string
-  merk?: string
-  tipe?: string
-  jenis?: VehicleCategory
-  periode: string
-  className?: string
-}
-
-/**
- * `card-var11` — Kartu identitas objek pajak ringkas untuk Modal Rincian Tagihan (`dialog-var7`).
- * Menampilkan ikon 3D kategori, nama kendaraan, nopol biru tabular, dan lencana periode.
- */
-export function CardVar11({
-  nopol,
-  merk = '',
-  tipe = '',
-  jenis,
-  periode,
-  className,
-}: CardVar11Props) {
-  const vehicleName =
-    [merk, tipe].filter(Boolean).join(' ').trim() || 'Kendaraan Terdaftar Samsat DIY'
-  const category = inferVehicleCategory({ jenis, merk, tipe })
-  const categoryIconUrl =
-    category === 'MOBIL' ? vehicleCarIconUrl : vehicleMotorcycleIconUrl
-  const categoryIconAlt =
-    category === 'MOBIL'
-      ? `Ikon kendaraan mobil ${vehicleName}`
-      : `Ikon kendaraan sepeda motor ${vehicleName}`
-
-  return (
-    <Card
-      data-variant-id="card-var11"
-      className={cn(
-        'gap-0 rounded-[var(--jss-radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] py-3.5 ring-0',
-        className
-      )}
-    >
-      <CardContent className="min-w-0 px-4">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--jss-radius-sm)] border border-[var(--border-default)] bg-[var(--brand-tint)] p-1.5">
-            <img
-              src={categoryIconUrl}
-              alt={categoryIconAlt}
-              width={48}
-              height={48}
-              loading="eager"
-              decoding="async"
-              className="size-full object-contain select-none"
-            />
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2.5">
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <h2 className="min-w-0 text-sm font-semibold leading-snug text-[var(--ink-primary)] sm:text-[15px]">
-                  {vehicleName}
-                </h2>
-                <p className="font-tabular text-sm font-semibold leading-[1.4] tracking-[0.02em] text-[var(--brand-primary)]">
-                  {nopol}
-                </p>
-              </div>
-
-              <BadgeVar1 tone="brand" size="sm" tabular className="shrink-0">
-                {periode}
-              </BadgeVar1>
-            </div>
-          </div>
-        </div>
       </CardContent>
     </Card>
   )
