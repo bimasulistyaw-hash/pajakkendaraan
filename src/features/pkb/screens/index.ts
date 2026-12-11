@@ -1,4 +1,5 @@
 export { VehiclesScreen } from './VehiclesScreen'
+export { NotificationsScreen } from './NotificationsScreen'
 export { AllVehiclesScreen } from './AllVehiclesScreen'
 export { TransactionHistoryScreen } from './TransactionHistoryScreen'
 export { TaxYearsScreen } from './TaxYearsScreen'

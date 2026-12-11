@@ -58,6 +58,7 @@ import {
 } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { qrisToastOptions } from '@/features/pkb/qrisFeedback'
 import { cn, formatCountdown, formatRupiah, isMaskedNik } from '@/lib/utils'
 import { usePkbSession, useQrisCountdown } from '@/state/usePkbSession'
 import type {
@@ -501,12 +502,12 @@ export function DevInspectorSheet() {
       setInspectorOpen(false)
       toast.success('Simulasi pembayaran QRIS berhasil', {
         description: `Transaksi ${payload.nopol} sah (${payload.ntpn}). Status kini SETTLED.`,
-        duration: 3500,
+        ...qrisToastOptions,
       })
     } else {
       toast.error('Simulasi pembayaran tidak dapat dijalankan', {
         description: 'Pastikan kode Dynamic QRIS sedang aktif pada Layar 4.',
-        duration: 3500,
+        ...qrisToastOptions,
       })
     }
   }, [setInspectorOpen, simulatePaymentSuccess])
@@ -517,7 +518,7 @@ export function DevInspectorSheet() {
     toast.warning('Timer QRIS dipercepat ke 3 detik', {
       description:
         'Hitung mundur akan segera masuk status EXPIRED dan melepas Samsat Lock otomatis.',
-      duration: 3500,
+      ...qrisToastOptions,
     })
   }, [accelerateExpiryTo, setInspectorOpen])
 

@@ -129,7 +129,7 @@ export const DIALOG_VARIANT_META: readonly DsVariantMeta<DialogVariantId>[] = [
     reuiBase: 'Dialog (base-nova) + table-var1 + card-var5',
     usedInScreens: ['Layar 2 (Pilih Tahun Pajak — Klik Bayar)'],
     description:
-      'Modal resmi ReUI untuk meninjau Rincian Tagihan Resmi (4 komponen tagihan dan total tagihan) beserta tombol Bayar dengan QRIS langsung dari halaman Pilih Tahun Pajak.',
+      'Dialog untuk meninjau komponen dan total tagihan, lalu mengonfirmasi rincian sebelum membuat QRIS.',
   },
 ] as const
 
@@ -992,7 +992,7 @@ export interface DialogVar7Props {
 /**
  * `dialog-var7` — Modal Rincian Tagihan Resmi berbasis `@reui` `Dialog` (`base-nova`).
  * Dibuka saat warga menekan `Bayar` pada halaman Pilih Tahun Pajak dan memuat
- * `table-var1`, `card-var5`, serta CTA Bayar dengan QRIS.
+ * `table-var1`, `card-var5`, dan konfirmasi rincian sebelum membuat QRIS.
  */
 export function DialogVar7({
   open,
@@ -1006,12 +1006,19 @@ export function DialogVar7({
   className,
 }: DialogVar7Props) {
   const [internalOpen, setInternalOpen] = React.useState(false)
+  const [confirmedDetail, setConfirmedDetail] = React.useState<BillingDetailResponse | null>(null)
   const isControlled = open !== undefined
   const resolvedOpen = isControlled ? open : internalOpen
+  const isConfirmed = confirmedDetail === billingDetail
+
+  React.useEffect(() => {
+    if (!resolvedOpen) setConfirmedDetail(null)
+  }, [resolvedOpen])
 
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean) => {
       if (isSubmitting && !nextOpen) return
+      if (!nextOpen) setConfirmedDetail(null)
       if (!isControlled) {
         setInternalOpen(nextOpen)
       }
@@ -1061,6 +1068,18 @@ export function DialogVar7({
             showPeriodBadge={false}
           />
 
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-[13px] font-medium leading-snug text-[var(--ink-primary)] has-[:disabled]:cursor-default">
+            <input
+              type="checkbox"
+              name="konfirmasi-rincian-tagihan"
+              checked={isConfirmed}
+              disabled={isSubmitting}
+              onChange={(event) => setConfirmedDetail(event.currentTarget.checked ? billingDetail : null)}
+              className="mt-0.5 size-4 shrink-0 accent-[var(--brand-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+            />
+            <span>Saya menyatakan bahwa rincian dan jumlah tagihan sudah sesuai.</span>
+          </label>
+
           {errorMessage ? (
             <AlertVar2
               title="Gagal Menerbitkan Billing QRIS"
@@ -1073,9 +1092,11 @@ export function DialogVar7({
           <BtnVar1
             fullWidth
             loading={isSubmitting}
-            disabled={isSubmitting}
+            disabled={!isConfirmed || isSubmitting}
             loadingText={loadingText}
-            onClick={() => void onConfirmPay?.()}
+            onClick={() => {
+              if (isConfirmed && !isSubmitting) void onConfirmPay?.()
+            }}
           >
             Bayar dengan QRIS
           </BtnVar1>

@@ -40,14 +40,7 @@ export function AllVehiclesScreen() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [currentPage, setCurrentPage] = useState<number>(1)
-  const [expandedNopol, setExpandedNopol] = useState<string | null | undefined>(
-    undefined,
-  )
-
-  const resolvedExpandedNopol =
-    expandedNopol === undefined
-      ? (vehicles[1]?.nopol ?? vehicles[0]?.nopol ?? null)
-      : expandedNopol
+  const [expandedNopol, setExpandedNopol] = useState<string | null>(null)
 
   const normalizedQuery = normalizeNopol(searchQuery)
   const filteredVehicles = useMemo(() => {
@@ -237,7 +230,7 @@ export function AllVehiclesScreen() {
           <>
             <div className="space-y-2.5">
               {paginatedVehicles.map((vehicle) => {
-                const isExpanded = resolvedExpandedNopol === vehicle.nopol
+                const isExpanded = expandedNopol === vehicle.nopol
                 return (
                   <CardVar9
                     key={vehicle.nopol}

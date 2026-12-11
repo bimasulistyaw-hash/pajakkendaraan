@@ -33,6 +33,7 @@ export type ExtendedBackendTransactionStatus =
 /** Rute hash SPA front-office (layar warga). */
 export type CitizenRoute =
   | 'vehicles'
+  | 'notifications'
   | 'history'
   | 'fleet'
   | 'years'
@@ -214,10 +215,11 @@ export interface PaymentSuccessWebhookPayload {
 
 /** Respons fallback status check `GET /api/v2/billing/status?billing_samsat_id=...`. */
 export interface BillingStatusCheckResponse {
-  status: 'PENDING' | 'SETTLED' | 'EXPIRED'
+  status: 'PENDING' | 'PAID' | 'PAID_PENDING_SETTLE' | 'SETTLED' | 'EXPIRED'
   billing_samsat_id?: string
   checked_at?: string
   message?: string
+  ntpn?: string
 }
 
 /** Respons pembatalan manual `DELETE /api/v2/billing/{billing_samsat_id}`. */

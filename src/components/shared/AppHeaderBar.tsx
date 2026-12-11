@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { useEffect, useRef, type ReactElement, type ReactNode } from 'react'
 import { Bell, ChevronLeft } from 'lucide-react'
 import { BRAND_ASSETS, pemdaEmblemUrl } from '@/assets/brand'
 import { BadgeVar1 } from '@/components/ds/BadgeVariants'
@@ -39,8 +39,10 @@ export interface AppHeaderBarProps {
   renderProfileTrigger?: (button: ReactElement) => ReactNode
   /** Jumlah notifikasi belum dibaca pada ikon bel mode `home`. */
   notificationCount?: number
-  /** Handler saat ikon bel notifikasi pada mode `home` ditekan. */
-  onOpenNotifications?: () => void
+  /** Rute tujuan ikon bel pada mode `home`. */
+  notificationsHref?: string
+  /** Memindahkan fokus ke judul setelah navigasi ke subhalaman. */
+  focusTitle?: boolean
   /** Handler tombol Kembali; jika disediakan, tombol Kembali tampil otomatis (kecuali `showBack={false}`). */
   onBack?: () => void
   /** Mengatur visibilitas tombol Kembali secara eksplisit. */
@@ -74,7 +76,8 @@ export function AppHeaderBar({
   onOpenProfile,
   renderProfileTrigger,
   notificationCount = 0,
-  onOpenNotifications,
+  notificationsHref,
+  focusTitle = false,
   onBack,
   showBack,
   backLabel = 'Kembali',
@@ -86,13 +89,17 @@ export function AppHeaderBar({
 }: AppHeaderBarProps) {
   const shouldShowBack = showBack ?? Boolean(onBack)
   const containerWidthClass = APP_CONTAINER_WIDTH_CLASS[layoutMode]
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (focusTitle) titleRef.current?.focus({ preventScroll: true })
+  }, [focusTitle])
 
   if (variant === 'home') {
     const badgeText = notificationCount > 9 ? '9+' : String(notificationCount)
     const notificationLabel =
       notificationCount > 0
-        ? `Buka notifikasi tagihan (${notificationCount} pemberitahuan)`
-        : 'Buka notifikasi tagihan'
+        ? `Buka notifikasi (${notificationCount} belum dibaca)`
+        : 'Buka notifikasi'
 
     return (
       <header
@@ -120,9 +127,8 @@ export function AppHeaderBar({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={onOpenNotifications}
+            <a
+              href={notificationsHref}
               aria-label={notificationLabel}
               title={notificationLabel}
               className="relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full text-[var(--ink-primary)] transition-[background-color,transform] duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)] hover:bg-[var(--surface-subtle)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
@@ -136,7 +142,7 @@ export function AppHeaderBar({
                   {badgeText}
                 </span>
               ) : null}
-            </button>
+            </a>
 
             {(() => {
               const avatarButton = (
@@ -203,7 +209,7 @@ export function AppHeaderBar({
           )}
 
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[18px] font-bold leading-[1.35] tracking-[-0.02em] text-[var(--ink-primary)]">
+            <h1 ref={titleRef} tabIndex={focusTitle ? -1 : undefined} className="truncate text-[18px] font-bold leading-[1.35] tracking-[-0.02em] text-[var(--ink-primary)]">
               {title}
             </h1>
             <p className="mt-0.5 truncate text-xs font-normal leading-[1.4] text-[var(--ink-secondary)]">

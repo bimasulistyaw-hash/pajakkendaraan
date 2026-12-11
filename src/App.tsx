@@ -1,20 +1,22 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { DialogVar1, DialogVar3, DialogVar4 } from '@/components/ds'
+import { DialogVar1, DialogVar4 } from '@/components/ds'
 import { AppShell, type AppShellLayoutMode } from '@/components/shared/AppShell'
 import type { AppHeaderBarProps } from '@/components/shared/AppHeaderBar'
 import { DevInspectorSheet } from '@/features/inspector/DevInspectorSheet'
+import { showQrisCancellationFeedback } from '@/features/pkb/qrisFeedback'
 import {
   AllVehiclesScreen,
   EskkpScreen,
+  NotificationsScreen,
   QrisScreen,
   SuccessScreen,
   TaxYearsScreen,
   TransactionHistoryScreen,
   VehiclesScreen,
 } from '@/features/pkb/screens'
-import { usePkbSession } from '@/state/usePkbSession'
+import { buildAppHash, usePkbSession } from '@/state/usePkbSession'
 
 const ErdCanvasPage = lazy(() => import('@/features/erd/ErdCanvasPage'))
 const ErdDataViewerPage = lazy(() => import('@/features/erd/ErdDataViewerPage'))
@@ -37,7 +39,7 @@ function RouteLoadingFallback({ label }: { label: string }) {
 export function App() {
   const {
     citizenProfile,
-    vehicles,
+    unreadNotificationCount,
     activeRoute,
     hashState,
     yearsReturnRoute,
@@ -51,7 +53,6 @@ export function App() {
     activeDocument,
     transactionStatus,
     isCancellingBilling,
-    selectVehicle,
     openTransactionHistory,
     openAllVehicles,
     cancelActiveBilling,
@@ -64,7 +65,6 @@ export function App() {
   } = usePkbSession()
 
   const [qrisBackCancelOpen, setQrisBackCancelOpen] = useState(false)
-  const [notificationDialogOpen, setNotificationDialogOpen] = useState(false)
   const [profileDialogOpen, setProfileDialogOpen] = useState(false)
 
   // Shortcut pengembang: Ctrl/Cmd+Shift+I (Inspector), E (#/erd), D (#/design-system)
@@ -112,18 +112,7 @@ export function App() {
 
   const handleConfirmQrisBackCancel = useCallback(async () => {
     const response = await cancelActiveBilling()
-    if (response) {
-      toast.info('Kode billing QRIS dibatalkan', {
-        description:
-          'Penguncian tagihan di Samsat DIY telah dilepas. Anda kembali ke halaman Pilih Tahun Pajak.',
-        duration: 3500,
-      })
-    } else {
-      toast.error('Gagal membatalkan kode billing', {
-        description: 'Silakan coba kembali dalam beberapa saat.',
-        duration: 3500,
-      })
-    }
+    showQrisCancellationFeedback(Boolean(response))
   }, [cancelActiveBilling])
 
   const handleLogoutSession = useCallback(async () => {
@@ -182,10 +171,6 @@ export function App() {
 
   const layoutMode: AppShellLayoutMode = 'compact'
 
-  const unpaidVehiclesCount = vehicles.filter(
-    (vehicle) => vehicle.status_tagihan !== 'LUNAS',
-  ).length
-
   let headerProps: Omit<AppHeaderBarProps, 'layoutMode'> = {
     variant: 'home',
     title: 'Pembayaran Pajak Kendaraan Bermotor',
@@ -202,11 +187,22 @@ export function App() {
         trigger={button}
       />
     ),
-    notificationCount: unpaidVehiclesCount,
-    onOpenNotifications: () => setNotificationDialogOpen(true),
+    notificationCount: unreadNotificationCount,
+    notificationsHref: buildAppHash('notifications'),
   }
 
   switch (activeRoute) {
+    case 'notifications': {
+      headerProps = {
+        variant: 'subpage',
+        title: 'Notifikasi',
+        subtitle: 'Tagihan dan pembayaran pajak kendaraan',
+        backLabel: 'Kembali ke Beranda',
+        onBack: () => navigateToRoute('vehicles'),
+        focusTitle: true,
+      }
+      break
+    }
     case 'history': {
       headerProps = {
         variant: 'subpage',
@@ -229,14 +225,17 @@ export function App() {
     }
     case 'years': {
       const fromFleet = yearsReturnRoute === 'fleet'
+      const fromNotifications = yearsReturnRoute === 'notifications'
       headerProps = {
         variant: 'subpage',
         title: 'Pilih Tahun Pajak',
         subtitle: selectedVehicle
           ? `${selectedVehicle.nopol} · ${selectedVehicle.merk} ${selectedVehicle.tipe}`
           : 'Tagihan & Aturan FIFO Samsat',
-        backLabel: fromFleet ? 'Kembali ke Daftar Kendaraan' : 'Kembali ke Beranda',
-        onBack: fromFleet ? openAllVehicles : returnHome,
+        backLabel: fromNotifications
+          ? 'Kembali ke Notifikasi'
+          : fromFleet ? 'Kembali ke Daftar Kendaraan' : 'Kembali ke Beranda',
+        onBack: fromNotifications ? () => navigateToRoute('notifications') : fromFleet ? openAllVehicles : returnHome,
       }
       break
     }
@@ -277,18 +276,25 @@ export function App() {
     case 'document': {
       const isArchiveDoc = activeDocument?.source === 'archive'
       const fromHistory = documentReturnRoute === 'history'
+      const fromNotifications = documentReturnRoute === 'notifications'
       headerProps = {
         variant: 'subpage',
         title: 'Dokumen Sah e-SKKP',
         subtitle: activeDocument
           ? `${activeDocument.nopol} · ${isArchiveDoc ? 'Arsip Lunas Samsat' : 'Pengesahan Elektronik'}`
           : 'Samsat Provinsi DIY',
-        backLabel: fromHistory
+        backLabel: fromNotifications
+          ? 'Kembali ke Notifikasi'
+          : fromHistory
           ? 'Kembali ke Riwayat Transaksi'
           : isArchiveDoc
             ? 'Kembali ke Pilih Tahun Pajak'
             : 'Kembali ke Pembayaran Berhasil',
         onBack: () => {
+          if (fromNotifications) {
+            navigateToRoute('notifications')
+            return
+          }
           if (fromHistory) {
             void openTransactionHistory()
             return
@@ -316,7 +322,9 @@ export function App() {
       headerProps={headerProps}
       inspectorSlot={<DevInspectorSheet />}
     >
-      {activeRoute === 'history' ? (
+      {activeRoute === 'notifications' ? (
+        <NotificationsScreen />
+      ) : activeRoute === 'history' ? (
         <TransactionHistoryScreen />
       ) : activeRoute === 'fleet' ? (
         <AllVehiclesScreen />
@@ -331,15 +339,6 @@ export function App() {
       ) : (
         <VehiclesScreen />
       )}
-
-      <DialogVar3
-        open={notificationDialogOpen}
-        onOpenChange={setNotificationDialogOpen}
-        vehicles={vehicles}
-        onSelectVehicle={(nopol) =>
-          void selectVehicle(nopol, { fromRoute: 'vehicles' })
-        }
-      />
 
       <DialogVar1
         open={qrisBackCancelOpen}

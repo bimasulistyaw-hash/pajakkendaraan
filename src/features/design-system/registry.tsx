@@ -57,10 +57,14 @@ import {
   EMPTY_VARIANT_META,
   EmptyVar1,
   INPUT_VARIANT_META,
+  NOTIFICATION_ROW_META,
+  NotificationList,
+  NotificationRow,
   InputVar1,
   InputVar2,
   PAGINATION_VARIANT_META,
   PaginationVar1,
+  QuickMenuGrid,
   TABLE_VARIANT_META,
   TableVar1,
   TableVar2,
@@ -683,6 +687,25 @@ function createEntry(
  */
 export const DESIGN_SYSTEM_VARIANTS: readonly DesignSystemVariantEntry[] = [
   createEntry(
+    NOTIFICATION_ROW_META,
+    'Cards',
+    ['Kartu terpisah', 'Kelompok notifikasi baru dan tanggal'],
+    () => (
+      <NotificationList title="Notifikasi Baru">
+        <NotificationRow
+          title="Pembayaran berhasil"
+          nopol="AB 2481 XZ"
+          details="2025–2026 · Rp 750.000"
+          secondary={<time dateTime="2026-11-06T06:15:00.000Z">13.15 WIB</time>}
+          icon={<CheckCircle2 />}
+          tone="success"
+          unread
+          action={{ label: 'Buka e-SKKP', onClick: () => toast.info('Pratinjau e-SKKP') }}
+        />
+      </NotificationList>
+    )
+  ),
+  createEntry(
     findMeta(CARD_VARIANT_META, 'card-var1'),
     'Cards',
     ['Beranda Ringkas (Figma)', 'Menunggak 2 Thn', 'Periode Berjalan', 'LUNAS (Tertib Pajak)'],
@@ -826,9 +849,9 @@ export const DESIGN_SYSTEM_VARIANTS: readonly DesignSystemVariantEntry[] = [
   createEntry(
     findMeta(CARD_VARIANT_META, 'card-var7'),
     'Cards',
-    ['4-Across Mobile Tiles (Figma)', 'Brand & Success Tones', 'Desktop Adaptive'],
+    ['Empat kolom setara', 'Bidang ikon selebar kolom', 'Jarak responsif'],
     () => (
-      <div className="@container/quick-menu min-w-0 grid grid-cols-4 gap-2 sm:gap-3 md:gap-4">
+      <QuickMenuGrid>
         <CardVar7
           tone="brand"
           title="Tagihan"
@@ -857,7 +880,7 @@ export const DESIGN_SYSTEM_VARIANTS: readonly DesignSystemVariantEntry[] = [
           icon={<BookOpen className="size-[22px] stroke-[1.9]" />}
           onClick={() => toast.success('Membuka modal Panduan Bayar PKB')}
         />
-      </div>
+      </QuickMenuGrid>
     )
   ),
 
@@ -1215,12 +1238,11 @@ export const DESIGN_SYSTEM_VARIANTS: readonly DesignSystemVariantEntry[] = [
   createEntry(
     findMeta(DIALOG_VARIANT_META, 'dialog-var7'),
     'Tables & Dialogs',
-    ['Modal Rincian Tagihan (ReUI Dialog)', 'CTA QRIS BPD DIY'],
+    ['Rincian dan total tagihan', 'Konfirmasi sebelum membuat QRIS'],
     () => (
       <div className="min-w-0 space-y-3">
         <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-          Modal resmi ReUI berisi identitas objek pajak, komponen tagihan, dan total pembayaran saat
-          warga menekan tombol Bayar di halaman Pilih Tahun Pajak.
+          Periksa komponen dan total tagihan, lalu centang konfirmasi untuk mengaktifkan pembayaran QRIS.
         </p>
         <DialogVar7
           billingDetail={SAMPLE_DETAIL_ACCUMULATED}

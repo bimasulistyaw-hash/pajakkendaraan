@@ -35,7 +35,8 @@ export interface MockTaxServiceOptions {
 interface ActiveBillingSlot {
   billing: BillingCreateResponse
   nopolKey: string
-  status: 'PENDING' | 'SETTLED' | 'EXPIRED' | 'CANCELLED'
+  status: 'PENDING' | 'PAID' | 'SETTLED' | 'EXPIRED' | 'CANCELLED'
+  ntpn?: string
 }
 
 const INDONESIAN_DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
@@ -563,8 +564,18 @@ export class MockTaxServiceAdapter implements IObservableTaxService {
       return {
         status: 'SETTLED',
         billing_samsat_id: billingSamsatId,
+        ntpn: slot.ntpn,
         checked_at: new Date().toISOString(),
         message: 'Pembayaran telah tercatat LUNAS di Samsat DIY.',
+      }
+    }
+
+    if (slot.status === 'PAID') {
+      return {
+        status: 'PAID',
+        billing_samsat_id: billingSamsatId,
+        checked_at: new Date().toISOString(),
+        message: 'Dana telah diterima dan sedang dibukukan oleh Samsat DIY.',
       }
     }
 
@@ -612,6 +623,10 @@ export class MockTaxServiceAdapter implements IObservableTaxService {
 
     await this.delay(180)
 
+    if (slot?.status === 'PAID' || slot?.status === 'SETTLED') {
+      throw new Error('Pembayaran sudah diterima. Periksa status transaksi.')
+    }
+
     if (slot) {
       slot.status = 'CANCELLED'
       if (this.activeLockByNopol.get(slot.nopolKey) === billingSamsatId) {
@@ -640,6 +655,7 @@ export class MockTaxServiceAdapter implements IObservableTaxService {
 
   markBillingExpired(billingSamsatId: string, nopol: string): void {
     const slot = this.billingsById.get(billingSamsatId)
+    if (slot && slot.status !== 'PENDING') return
     if (slot) {
       slot.status = 'EXPIRED'
       if (this.activeLockByNopol.get(slot.nopolKey) === billingSamsatId) {
@@ -663,10 +679,16 @@ export class MockTaxServiceAdapter implements IObservableTaxService {
 
   async simulatePaymentSettlement(
     billing: BillingCreateResponse,
+    onPaymentReceived?: (paidAt: string) => void,
   ): Promise<PaymentSuccessWebhookPayload> {
     const record = this.getVehicleOrThrow(billing.nopol)
     const nopolKey = normalizeNopol(record.summary.nopol)
     const paidAt = new Date()
+    const slot = this.billingsById.get(billing.billing_samsat_id)
+    if (!slot || slot.status !== 'PENDING') {
+      throw new Error('QRIS tidak aktif. Periksa status transaksi.')
+    }
+    slot.status = 'PAID'
 
     // STEP 1: BPD DIY kirim webhook HMAC-SHA256 ke Samsat DIY
     this.emitTrace({
@@ -691,6 +713,7 @@ export class MockTaxServiceAdapter implements IObservableTaxService {
       httpStatus: 200,
     })
 
+    onPaymentReceived?.(paidAt.toISOString())
     await this.delay(320)
 
     this.settlementSeq += 1
@@ -738,10 +761,8 @@ export class MockTaxServiceAdapter implements IObservableTaxService {
       },
     }
 
-    const slot = this.billingsById.get(billing.billing_samsat_id)
-    if (slot) {
-      slot.status = 'SETTLED'
-    }
+    slot.status = 'SETTLED'
+    slot.ntpn = ntpn
     if (this.activeLockByNopol.get(nopolKey) === billing.billing_samsat_id) {
       this.activeLockByNopol.delete(nopolKey)
     }

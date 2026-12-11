@@ -119,7 +119,7 @@ export const CARD_VARIANT_META: readonly DsVariantMeta<CardVariantId>[] = [
     reuiBase: 'Card (base-nova) + Button Trigger',
     usedInScreens: ['Layar 1 (Beranda)'],
     description:
-      'Tile menu cepat beranda JSS PKB (Tagihan, Riwayat, Kendaraan, Panduan): 4 kotak ikon vertikal ringkas pada kontainer sempit (mobile & beranda desktop) dan adaptif menjadi kartu horizontal saat berada pada kontainer lebar (>=44rem).',
+      'Empat menu cepat Beranda dengan lebar kolom setara, bidang ikon penuh, dan jarak responsif.',
   },
   {
     id: 'card-var8',
@@ -1326,12 +1326,11 @@ export interface CardVar7Props {
   className?: string
 }
 
-/**
- * `card-var7` — Quick Action Tile Card untuk Beranda (`Tagihan`, `Riwayat`, `Kendaraan`, `Panduan`).
- * Menggunakan container query (`@container/quick-menu`) agar pada beranda mobile maupun desktop sempit
- * (`max-w-xl`) tetap tampil sebagai 4 kotak ikon vertikal ringkas, dan beradaptasi menjadi kartu horizontal
- * hanya pada kontainer lebar (`>=44rem`).
- */
+export function QuickMenuGrid({ children }: { children: React.ReactNode }) {
+  return <div className="grid min-w-0 grid-cols-4 gap-3 sm:gap-4">{children}</div>
+}
+
+/** `card-var7` — Menu cepat Beranda dengan bidang ikon selebar kolom. */
 export function CardVar7({
   title,
   subtitle,
@@ -1347,41 +1346,21 @@ export function CardVar7({
     ? 'border-[var(--status-success)] bg-[var(--status-success-tint)] text-[var(--status-success)] group-hover/quick-menu:bg-[#D1FAE5]'
     : 'border-[var(--brand-bright)] bg-[var(--brand-tint)] text-[var(--brand-primary)] group-hover/quick-menu:bg-[#DBEAFE]'
 
-  const cardHoverClass = isSuccess
-    ? '@[44rem]/quick-menu:hover:border-[var(--status-success)]/55 @[44rem]/quick-menu:hover:bg-[var(--status-success-tint)]/35'
-    : '@[44rem]/quick-menu:hover:border-[color-mix(in_srgb,var(--brand-primary)_45%,transparent)] @[44rem]/quick-menu:hover:bg-[var(--brand-tint)]/35'
-
   const innerContent = (
-    <div className="flex w-full flex-col items-center justify-start gap-2 text-center @[44rem]/quick-menu:flex-row @[44rem]/quick-menu:items-center @[44rem]/quick-menu:justify-between @[44rem]/quick-menu:gap-3 @[44rem]/quick-menu:text-left">
-      <div className="flex flex-col items-center gap-2 @[44rem]/quick-menu:min-w-0 @[44rem]/quick-menu:flex-row @[44rem]/quick-menu:items-center @[44rem]/quick-menu:gap-3">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'inline-flex size-[60px] shrink-0 items-center justify-center rounded-[var(--jss-radius-md)] border transition-colors duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)]',
-            'sm:size-[64px] @[44rem]/quick-menu:size-11',
-            tileStyleClass
-          )}
-        >
-          {icon}
-        </span>
-
-        <div className="min-w-0">
-          <span className="block text-xs font-medium leading-snug text-[var(--ink-primary)] sm:text-[13px] @[44rem]/quick-menu:text-sm @[44rem]/quick-menu:font-bold">
-            {title}
-          </span>
-          {subtitle ? (
-            <span className="mt-0.5 hidden truncate text-[11px] font-medium leading-snug text-[var(--ink-secondary)] @[44rem]/quick-menu:block">
-              {subtitle}
-            </span>
-          ) : null}
-        </div>
-      </div>
-
-      <ChevronRight
-        className="hidden size-4 shrink-0 text-[var(--ink-muted)] transition-transform duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)] group-hover/quick-menu:translate-x-0.5 group-hover/quick-menu:text-[var(--brand-primary)] @[44rem]/quick-menu:block"
+    <>
+      <span
         aria-hidden="true"
-      />
-    </div>
+        className={cn(
+          'inline-flex h-[60px] w-full items-center justify-center rounded-[var(--jss-radius-md)] border transition-colors duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)] sm:h-16',
+          tileStyleClass,
+        )}
+      >
+        {icon}
+      </span>
+      <span className="w-full wrap-anywhere text-xs font-medium leading-snug text-[var(--ink-primary)] sm:text-[13px]">
+        {title}
+      </span>
+    </>
   )
 
   return (
@@ -1389,27 +1368,24 @@ export function CardVar7({
       data-variant-id="card-var7"
       data-tone={tone}
       className={cn(
-        'group/quick-menu relative gap-0 rounded-[var(--jss-radius-md)] border-0 bg-transparent py-0 shadow-none ring-0',
-        '@[44rem]/quick-menu:overflow-hidden @[44rem]/quick-menu:rounded-[var(--jss-radius-lg)] @[44rem]/quick-menu:border @[44rem]/quick-menu:border-[var(--border-default)] @[44rem]/quick-menu:bg-[var(--surface-card)]',
-        'transition-[border-color,background-color] duration-[var(--jss-duration-fast)] ease-[var(--jss-ease-out)]',
-        !disabled && cardHoverClass,
+        'min-w-0 gap-0 rounded-[var(--jss-radius-md)] border-0 bg-transparent py-0 shadow-none ring-0',
         disabled && 'opacity-65',
         className
       )}
     >
-      <CardContent className="p-0">
+      <CardContent className="h-full p-0">
         {onClick ? (
           <button
             type="button"
             disabled={disabled}
             onClick={onClick}
             aria-label={subtitle ? `${title} — ${subtitle}` : title}
-            className="flex min-h-11 w-full cursor-pointer touch-manipulation items-center justify-center rounded-[var(--jss-radius-md)] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 disabled:pointer-events-none @[44rem]/quick-menu:rounded-[var(--jss-radius-lg)] @[44rem]/quick-menu:px-3.5 @[44rem]/quick-menu:py-3.5"
+            className="group/quick-menu flex h-full min-h-11 w-full cursor-pointer touch-manipulation flex-col items-center gap-2 rounded-[var(--jss-radius-md)] pb-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 disabled:pointer-events-none"
           >
             {innerContent}
           </button>
         ) : (
-          <div className="px-1 py-1 @[44rem]/quick-menu:px-3.5 @[44rem]/quick-menu:py-3.5">{innerContent}</div>
+          <div className="flex flex-col items-center gap-2 pb-1 text-center">{innerContent}</div>
         )}
       </CardContent>
     </Card>

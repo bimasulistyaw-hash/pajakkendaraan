@@ -29,7 +29,10 @@ export interface ITaxIntegrationService {
   createBillingAndQris(req: BillingCreateRequest): Promise<BillingCreateResponse>
   checkBillingStatus(billingSamsatId: string): Promise<BillingStatusCheckResponse>
   cancelBilling(billingSamsatId: string): Promise<BillingCancelResponse>
-  simulatePaymentSettlement(billing: BillingCreateResponse): Promise<PaymentSuccessWebhookPayload>
+  simulatePaymentSettlement(
+    billing: BillingCreateResponse,
+    onPaymentReceived?: (paidAt: string) => void,
+  ): Promise<PaymentSuccessWebhookPayload>
 }
 
 /**

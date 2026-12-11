@@ -14,6 +14,7 @@ import {
   CardVar6,
   DialogVar1,
 } from '@/components/ds'
+import { qrisToastOptions, showQrisCancellationFeedback } from '@/features/pkb/qrisFeedback'
 import { cn, formatCountdown } from '@/lib/utils'
 import { usePkbSession, useQrisCountdown } from '@/state/usePkbSession'
 
@@ -79,7 +80,7 @@ export function QrisScreen() {
     if (!response) {
       toast.error('Gagal memeriksa status pembayaran', {
         description: 'Silakan coba beberapa saat lagi.',
-        duration: 3500,
+        ...qrisToastOptions,
       })
       return
     }
@@ -87,7 +88,7 @@ export function QrisScreen() {
     if (response.status === 'SETTLED') {
       toast.success('Pembayaran telah terkonfirmasi lunas', {
         description: response.message ?? 'Dana diterima oleh Bank BPD DIY.',
-        duration: 3500,
+        ...qrisToastOptions,
       })
       return
     }
@@ -97,7 +98,15 @@ export function QrisScreen() {
         description:
           response.message ??
           'Kunci tagihan telah dilepas otomatis oleh Samsat DIY.',
-        duration: 3500,
+        ...qrisToastOptions,
+      })
+      return
+    }
+
+    if (response.status === 'PAID' || response.status === 'PAID_PENDING_SETTLE') {
+      toast.info('Pembayaran sedang diproses', {
+        description: 'Dana sudah diterima dan sedang dibukukan oleh Samsat DIY.',
+        ...qrisToastOptions,
       })
       return
     }
@@ -106,24 +115,13 @@ export function QrisScreen() {
       description:
         response.message ??
         'Pindai kode QRIS melalui Mobile Banking BPD DIY atau e-Wallet Anda.',
-      duration: 3500,
+      ...qrisToastOptions,
     })
   }, [checkPaymentStatus])
 
   const handleConfirmCancel = useCallback(async () => {
     const response = await cancelActiveBilling()
-    if (response) {
-      toast.info('Kode billing QRIS dibatalkan', {
-        description:
-          'Penguncian tagihan di Samsat DIY telah dilepas. Anda dapat membuat QRIS baru kapan saja.',
-        duration: 3500,
-      })
-    } else {
-      toast.error('Gagal membatalkan kode billing', {
-        description: 'Silakan coba kembali dalam beberapa saat.',
-        duration: 3500,
-      })
-    }
+    showQrisCancellationFeedback(Boolean(response))
   }, [cancelActiveBilling])
 
   const handleExpiredOpenChange = useCallback(
@@ -140,7 +138,7 @@ export function QrisScreen() {
     if (!payload) {
       toast.error('Simulasi settlement belum dapat dijalankan', {
         description: 'Pastikan kode billing QRIS masih berstatus aktif.',
-        duration: 3500,
+        ...qrisToastOptions,
       })
     }
   }, [simulatePaymentSuccess])

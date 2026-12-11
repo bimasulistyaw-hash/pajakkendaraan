@@ -15,6 +15,7 @@ import {
   CardVar8,
   EmptyVar1,
   InputVar1,
+  QuickMenuGrid,
 } from '@/components/ds'
 import { Frame, FramePanel } from '@/components/reui/frame'
 import { normalizeNopol } from '@/lib/utils'
@@ -107,7 +108,7 @@ export function VehiclesScreen() {
 
       {/* 3. 4 Menu Cepat (card-var7) */}
       <section aria-label="Menu layanan utama" className="min-w-0">
-        <div className="@container/quick-menu grid min-w-0 grid-cols-4 gap-2 sm:gap-3.5">
+        <QuickMenuGrid>
           <CardVar7
             tone="brand"
             title="Tagihan"
@@ -136,7 +137,7 @@ export function VehiclesScreen() {
             icon={<BookOpen className="size-[22px] stroke-[1.9]" />}
             onClick={() => {}}
           />
-        </div>
+        </QuickMenuGrid>
       </section>
 
       {lastError ? (
@@ -220,20 +221,7 @@ export function VehiclesScreen() {
         ) : allVehiclesPaid ? (
           <EmptyVar1
             title="Tidak Ada Tagihan Pajak Aktif"
-            description="Tidak ada kewajiban PKB yang jatuh tempo saat ini. Anda dapat mengecek riwayat transaksi lunas beserta e-SKKP atau melihat daftar seluruh kendaraan terdaftar."
-            actions={
-              <>
-                <BtnVar2
-                  tone="brand"
-                  onClick={() => void openTransactionHistory()}
-                >
-                  Buka Riwayat Transaksi
-                </BtnVar2>
-                <BtnVar2 tone="neutral" onClick={openAllVehicles}>
-                  Lihat Daftar Kendaraan
-                </BtnVar2>
-              </>
-            }
+            description="Tidak ada kewajiban PKB yang jatuh tempo saat ini."
           />
         ) : isSearchEmpty ? (
           <Frame spacing="sm">

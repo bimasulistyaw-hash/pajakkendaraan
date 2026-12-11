@@ -22,6 +22,7 @@ import {
   transitionTransaction,
   type TransactionMachineState,
 } from '@/state/transactionMachine'
+import { usePkbNotifications, type PkbNotification } from '@/state/usePkbNotifications'
 import type {
   AppRoute,
   BillingCancelResponse,
@@ -140,6 +141,16 @@ export function parseAppHash(hash: string): ParsedAppHash {
     }
   }
 
+  if (pathPart === '/notifikasi') {
+    return {
+      route: 'notifications',
+      nopolParam: null,
+      erdTable: null,
+      erdTab: 'data',
+      erdFromCanvas: false,
+    }
+  }
+
   if (pathPart === '/daftar-kendaraan') {
     return {
       route: 'fleet',
@@ -205,6 +216,8 @@ export function buildAppHash(route: AppRoute, options: NavigateRouteOptions = {}
   switch (route) {
     case 'vehicles':
       return '#/vehicles'
+    case 'notifications':
+      return '#/notifikasi'
     case 'history':
       return '#/history'
     case 'fleet':
@@ -274,6 +287,13 @@ export interface PkbSessionContextValue {
   activeBilling: BillingCreateResponse | null
   settlement: PaymentSuccessWebhookPayload | null
   activeDocument: EskkpDocumentData | null
+  notifications: readonly PkbNotification[]
+  unreadNotificationCount: number
+  isLoadingNotifications: boolean
+  hasNotificationLoadError: boolean
+  reloadNotifications: () => Promise<void>
+  markNotificationsRead: (items: readonly PkbNotification[]) => void
+  openNotificationDocument: (item: PkbNotification) => Promise<void>
 
   // State Machine & Status Loading
   machineState: TransactionMachineState
@@ -376,6 +396,7 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   const [isCancellingBilling, setIsCancellingBilling] = useState(false)
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false)
   const [lastError, setLastError] = useState<string | null>(null)
+  const [hasVehicleLoadError, setHasVehicleLoadError] = useState(false)
 
   // AD-5: DevInspectorSheet WAJIB tertutup secara default saat aplikasi dimuat
   const [isInspectorOpen, setInspectorOpen] = useState(false)
@@ -389,6 +410,10 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   const [hashState, setHashState] = useState<ParsedAppHash>(() =>
     typeof window !== 'undefined' ? parseAppHash(window.location.hash) : parseAppHash('#/vehicles'),
   )
+  const {
+    notifications, unreadNotificationCount, isLoadingNotificationDemo, hasNotificationDemoError,
+    loadDemo, recordBillingNotification, markNotificationsRead, resetNotifications,
+  } = usePkbNotifications(service, vehicles, hashState.route === 'notifications', isHomepageEmptySimulated)
   const [lastCitizenRoute, setLastCitizenRoute] = useState<CitizenRoute>(() => {
     const initial =
       typeof window !== 'undefined' ? parseAppHash(window.location.hash) : parseAppHash('#/vehicles')
@@ -409,6 +434,7 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   const isCancellingBillingRef = useRef(false)
   const isSimulatingPaymentRef = useRef(false)
   const hasInitializedRef = useRef(false)
+  const sessionVersion = useRef(0)
 
   // Simpan snapshot state terkini untuk akses aman di callback tanpa menumpuk dependency
   const machineStateRef = useRef(machineState)
@@ -508,17 +534,25 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   }, [])
 
   const refreshVehicles = useCallback(async () => {
+    const version = sessionVersion.current
     setIsLoadingVehicles(true)
+    setHasVehicleLoadError(false)
     setLastError(null)
     try {
       const res = await service.getVehicles()
-      setVehicles(res.data_kendaraan)
+      if (sessionVersion.current === version) setVehicles(res.data_kendaraan)
     } catch (error) {
+      if (sessionVersion.current !== version) return
+      setHasVehicleLoadError(true)
       setLastError(error instanceof Error ? error.message : 'Gagal memuat daftar kendaraan.')
     } finally {
-      setIsLoadingVehicles(false)
+      if (sessionVersion.current === version) setIsLoadingVehicles(false)
     }
   }, [service])
+
+  const reloadNotifications = useCallback(async () => {
+    await Promise.all([refreshVehicles(), loadDemo()])
+  }, [loadDemo, refreshVehicles])
 
   const loadAllPaidHistory = useCallback(async (): Promise<PaidTransactionRecord[]> => {
     if (isLoadingPaidHistoryRef.current) return []
@@ -606,6 +640,8 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
       options?: { fromRoute?: CitizenRoute },
     ): Promise<TaxYearsResponse | null> => {
       if (isSelectingVehicleRef.current) return null
+      const fromNotifications = options?.fromRoute === 'notifications'
+      const version = sessionVersion.current
       isSelectingVehicleRef.current = true
       setIsLoadingTaxYears(true)
       setLastError(null)
@@ -613,6 +649,16 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
       setYearsReturnRoute(options?.fromRoute ?? 'vehicles')
       try {
         const res = await service.getTaxYears(nopol)
+        if (sessionVersion.current !== version) return null
+        if (fromNotifications && window.location.hash !== '#/notifikasi') return null
+        const status = machineStateRef.current.status
+        if (fromNotifications &&
+          (status === 'INITIATED' || status === 'BILLING_LOCKED' ||
+            status === 'QRIS_GENERATED' || status === 'PAID')
+        ) return null
+        if (fromNotifications && (status === 'EXPIRED' || status === 'DETAIL_CONFIRMED')) {
+          dispatch({ type: 'RETURN_HOME' })
+        }
         const key = normalizeNopol(res.nopol)
         setTaxYearsByNopol((prev) => ({ ...prev, [key]: res }))
         dispatch({
@@ -623,11 +669,14 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
         navigateToRoute('years', { nopol: res.nopol })
         return res
       } catch (error) {
+        if (sessionVersion.current !== version) return null
         setLastError(error instanceof Error ? error.message : 'Gagal memuat riwayat tahun pajak.')
         return null
       } finally {
-        isSelectingVehicleRef.current = false
-        setIsLoadingTaxYears(false)
+        if (sessionVersion.current === version) {
+          isSelectingVehicleRef.current = false
+          setIsLoadingTaxYears(false)
+        }
       }
     },
     [navigateToRoute, service],
@@ -676,6 +725,7 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
 
     const detail = current.billingDetail
     const trxKominfoId = `trx-jss-${Date.now()}`
+    const version = sessionVersion.current
 
     dispatch({ type: 'CLICK_PAY_QRIS' })
 
@@ -686,9 +736,11 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
         periode: detail.periode,
         total_nominal: detail.total_akumulasi,
       })
+      if (sessionVersion.current !== version) return null
 
       dispatch({ type: 'SAMSAT_LOCK_OK', billing })
       dispatch({ type: 'BPD_QRIS_OK', billing })
+      recordBillingNotification(billing, 'PENDING')
 
       const parsedExpiry = Date.parse(billing.expired_at)
       const expiresAtMs = Number.isFinite(parsedExpiry)
@@ -696,43 +748,76 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
         : Date.now() + MOCK_MERCHANT_BPD.qris_ttl_seconds * 1000
       setQrisExpiresAtMs(expiresAtMs)
 
-      navigateToRoute('qris')
+      if (lastCitizenHashRef.current.startsWith('#/years/')) navigateToRoute('qris')
       return billing
     } catch (error) {
+      if (sessionVersion.current !== version) return null
       dispatch({ type: 'BILLING_CREATE_FAILED' })
       setLastError(error instanceof Error ? error.message : 'Gagal menerbitkan Dynamic QRIS.')
       return null
     } finally {
-      isCreatingBillingRef.current = false
-      setIsCreatingBilling(false)
+      if (sessionVersion.current === version) {
+        isCreatingBillingRef.current = false
+        setIsCreatingBilling(false)
+      }
     }
-  }, [navigateToRoute, service])
+  }, [navigateToRoute, recordBillingNotification, service])
+
+  const triggerBillingExpired = useCallback((checkedAt?: string) => {
+    const current = machineStateRef.current
+    if (current.status !== 'QRIS_GENERATED' && current.status !== 'BILLING_LOCKED') return
+
+    setQrisExpiresAtMs(null)
+    if (current.activeBilling) {
+      const billing = current.activeBilling
+      if (isObservableTaxService(service)) {
+        service.markBillingExpired(billing.billing_samsat_id, billing.nopol)
+      }
+      recordBillingNotification(billing, 'EXPIRED', { occurredAt: checkedAt })
+    }
+    dispatch({ type: 'TIMER_TIMEOUT' })
+  }, [recordBillingNotification, service])
 
   const checkPaymentStatus = useCallback(async (): Promise<BillingStatusCheckResponse | null> => {
     if (isCheckingStatusRef.current) return null
     const activeBilling = machineStateRef.current.activeBilling
     if (!activeBilling) return null
+    const version = sessionVersion.current
 
     isCheckingStatusRef.current = true
     setIsCheckingStatus(true)
     setLastError(null)
     try {
-      return await service.checkBillingStatus(activeBilling.billing_samsat_id)
+      const response = await service.checkBillingStatus(activeBilling.billing_samsat_id)
+      if (sessionVersion.current !== version) return null
+      const details = { occurredAt: response.checked_at, ntpn: response.ntpn }
+      if (response.status === 'EXPIRED') {
+        if (machineStateRef.current.activeBilling?.billing_samsat_id === activeBilling.billing_samsat_id &&
+          !isCancellingBillingRef.current
+        ) triggerBillingExpired(response.checked_at)
+      } else {
+        recordBillingNotification(activeBilling, response.status, details)
+      }
+      return response
     } catch (error) {
+      if (sessionVersion.current !== version) return null
       setLastError(error instanceof Error ? error.message : 'Gagal memeriksa status pembayaran.')
       return null
     } finally {
-      isCheckingStatusRef.current = false
-      setIsCheckingStatus(false)
+      if (sessionVersion.current === version) {
+        isCheckingStatusRef.current = false
+        setIsCheckingStatus(false)
+      }
     }
-  }, [service])
+  }, [recordBillingNotification, service, triggerBillingExpired])
 
   const cancelActiveBilling = useCallback(async (): Promise<BillingCancelResponse | null> => {
-    if (isCancellingBillingRef.current) return null
+    if (isCancellingBillingRef.current || isSimulatingPaymentRef.current) return null
     const current = machineStateRef.current
     const activeBilling = current.activeBilling
     if (!activeBilling) return null
     if (current.status !== 'QRIS_GENERATED' && current.status !== 'BILLING_LOCKED') return null
+    const version = sessionVersion.current
 
     isCancellingBillingRef.current = true
     setIsCancellingBilling(true)
@@ -740,31 +825,31 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
     setInspectedFlowStep(null)
     try {
       const response = await service.cancelBilling(activeBilling.billing_samsat_id)
+      if (sessionVersion.current !== version) return null
       setQrisExpiresAtMs(null)
-      dispatch({ type: 'CONFIRM_CANCEL' })
-      dispatch({ type: 'ACK_CANCEL' })
+      if (machineStateRef.current.status === 'EXPIRED') {
+        dispatch({ type: 'ACK_EXPIRED' })
+      } else {
+        recordBillingNotification(activeBilling, response.status)
+        dispatch({ type: 'CONFIRM_CANCEL' })
+        dispatch({ type: 'ACK_CANCEL' })
+      }
       dispatch({ type: 'BACK_TO_YEARS' })
-      navigateToRoute('years', { nopol: activeBilling.nopol })
+      if (lastCitizenHashRef.current === '#/qris') {
+        navigateToRoute('years', { nopol: activeBilling.nopol })
+      }
       return response
     } catch (error) {
+      if (sessionVersion.current !== version) return null
       setLastError(error instanceof Error ? error.message : 'Gagal membatalkan kode billing.')
       return null
     } finally {
-      isCancellingBillingRef.current = false
-      setIsCancellingBilling(false)
+      if (sessionVersion.current === version) {
+        isCancellingBillingRef.current = false
+        setIsCancellingBilling(false)
+      }
     }
-  }, [navigateToRoute, service])
-
-  const triggerBillingExpired = useCallback(() => {
-    const current = machineStateRef.current
-    if (current.status !== 'QRIS_GENERATED' && current.status !== 'BILLING_LOCKED') return
-
-    setQrisExpiresAtMs(null)
-    if (current.activeBilling && isObservableTaxService(service)) {
-      service.markBillingExpired(current.activeBilling.billing_samsat_id, current.activeBilling.nopol)
-    }
-    dispatch({ type: 'TIMER_TIMEOUT' })
-  }, [service])
+  }, [navigateToRoute, recordBillingNotification, service])
 
   const acknowledgeExpired = useCallback(() => {
     const current = machineStateRef.current
@@ -793,36 +878,52 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   const simulatePaymentSuccess =
     useCallback(async (): Promise<PaymentSuccessWebhookPayload | null> => {
       const current = machineStateRef.current
-      if (isSimulatingPaymentRef.current) return null
+      if (isSimulatingPaymentRef.current || isCancellingBillingRef.current) return null
       if (current.status !== 'QRIS_GENERATED' || !current.activeBilling) return null
 
       isSimulatingPaymentRef.current = true
       setIsSimulatingPayment(true)
       setLastError(null)
       setInspectedFlowStep(null)
-      setQrisExpiresAtMs(null)
 
       const billing = current.activeBilling
       const detail = current.billingDetail
-      dispatch({ type: 'SIMULATE_BANK_PAYMENT' })
+      const version = sessionVersion.current
+      let paymentReceived = false
+
+      const acceptPayment = (paidAt: string) => {
+        if (sessionVersion.current !== version || paymentReceived) return
+        paymentReceived = true
+        setQrisExpiresAtMs(null)
+        dispatch({ type: 'SIMULATE_BANK_PAYMENT' })
+        recordBillingNotification(billing, 'PAID', { occurredAt: paidAt })
+      }
 
       try {
-        const payload = await service.simulatePaymentSettlement(billing)
+        const payload = await service.simulatePaymentSettlement(billing, acceptPayment)
+        if (sessionVersion.current !== version) return null
+        acceptPayment(new Date().toISOString())
+        recordBillingNotification(billing, payload.status, { ntpn: payload.ntpn })
 
         // Sinkronisasi dinamis status kendaraan LUNAS & arsip riwayat baru dalam sesi
-        const [vehiclesRes, taxYearsRes, historyRes] = await Promise.all([
+        const [vehiclesResult, taxYearsResult, historyResult] = await Promise.allSettled([
           service.getVehicles(),
           service.getTaxYears(billing.nopol),
           service.getAllPaidHistory(),
         ])
-        setVehicles(vehiclesRes.data_kendaraan)
-        const nopolKey = normalizeNopol(taxYearsRes.nopol)
-        setTaxYearsByNopol((prev) => ({ ...prev, [nopolKey]: taxYearsRes }))
-        setPaidTransactions(historyRes.records)
-
-        const matchedVehicle = vehiclesRes.data_kendaraan.find(
-          (v) => normalizeNopol(v.nopol) === nopolKey,
-        )
+        if (sessionVersion.current !== version) return null
+        const nopolKey = normalizeNopol(billing.nopol)
+        if (vehiclesResult.status === 'fulfilled') {
+          setVehicles(vehiclesResult.value.data_kendaraan)
+          setHasVehicleLoadError(false)
+        } else {
+          setHasVehicleLoadError(true)
+        }
+        if (taxYearsResult.status === 'fulfilled') {
+          setTaxYearsByNopol((prev) => ({ ...prev, [nopolKey]: taxYearsResult.value }))
+        }
+        if (historyResult.status === 'fulfilled') setPaidTransactions(historyResult.value.records)
+        const matchedVehicle = vehiclesRef.current.find((v) => normalizeNopol(v.nopol) === nopolKey)
 
         const docData: EskkpDocumentData = {
           source: 'settled',
@@ -846,21 +947,26 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
           total_bayar: payload.total_bayar,
           skkp_download_url: payload.skkp_download_url,
         }
-        setActiveDocument(docData)
-
         dispatch({ type: 'SAMSAT_SETTLE_OK', payload })
-        navigateToRoute('success')
+        if (lastCitizenHashRef.current === '#/qris') {
+          setActiveDocument(docData)
+          navigateToRoute('success')
+        }
         return payload
       } catch (error) {
+        if (sessionVersion.current !== version) return null
+        if (paymentReceived) recordBillingNotification(billing, 'PAID_PENDING_SETTLE')
         setLastError(
           error instanceof Error ? error.message : 'Gagal menyelesaikan simulasi settlement.',
         )
         return null
       } finally {
-        isSimulatingPaymentRef.current = false
-        setIsSimulatingPayment(false)
+        if (sessionVersion.current === version) {
+          isSimulatingPaymentRef.current = false
+          setIsSimulatingPayment(false)
+        }
       }
-    }, [navigateToRoute, service])
+    }, [navigateToRoute, recordBillingNotification, service])
 
   const openEskkpDocument = useCallback(
     (archiveSelection?: {
@@ -943,6 +1049,16 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
     }
   }, [hashState.nopolParam, hashState.route, navigateToRoute])
 
+  const openNotificationDocument = useCallback(async (item: PkbNotification) => {
+    const version = sessionVersion.current
+    const years = await service.getTaxYears(item.nopol)
+    if (sessionVersion.current !== version || window.location.hash !== '#/notifikasi') return
+    const history = years.paid_history.find((entry) => entry.ntpn === item.ntpn)
+    if (!history) throw new Error('Dokumen e-SKKP untuk pembayaran ini belum tersedia.')
+    markNotificationsRead([item])
+    openEskkpDocument({ nopol: years.nopol, history, fromRoute: 'notifications' })
+  }, [markNotificationsRead, openEskkpDocument, service])
+
   const returnHome = useCallback(() => {
     setQrisExpiresAtMs(null)
     setInspectedFlowStep(null)
@@ -986,6 +1102,8 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
   )
 
   const resetSession = useCallback(async () => {
+    sessionVersion.current += 1
+    resetNotifications()
     setQrisExpiresAtMs(null)
     setActiveDocument(null)
     setTaxYearsByNopol({})
@@ -996,8 +1114,16 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
     isHomepageEmptySimulatedRef.current = false
     setIsHomepageEmptySimulatedState(false)
     setLastError(null)
+    isSelectingVehicleRef.current = false
+    isCheckingStatusRef.current = false
+    isCancellingBillingRef.current = false
     isCreatingBillingRef.current = false
     isSimulatingPaymentRef.current = false
+    setIsLoadingTaxYears(false)
+    setIsCheckingStatus(false)
+    setIsCancellingBilling(false)
+    setIsCreatingBilling(false)
+    setIsSimulatingPayment(false)
 
     dispatch({ type: 'RESET_SESSION' })
 
@@ -1010,7 +1136,7 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
 
     await refreshVehicles()
     navigateToRoute('vehicles')
-  }, [navigateToRoute, refreshVehicles, service])
+  }, [navigateToRoute, refreshVehicles, resetNotifications, service])
 
   const toggleInspector = useCallback(() => {
     setInspectorOpen((prev) => !prev)
@@ -1039,6 +1165,13 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
       activeBilling: machineState.activeBilling,
       settlement: machineState.settlement,
       activeDocument,
+      notifications,
+      unreadNotificationCount,
+      isLoadingNotifications: isLoadingVehicles || isLoadingNotificationDemo,
+      hasNotificationLoadError: hasVehicleLoadError || hasNotificationDemoError,
+      reloadNotifications,
+      markNotificationsRead,
+      openNotificationDocument,
       machineState,
       transactionStatus: machineState.status,
       isLoadingVehicles,
@@ -1096,6 +1229,14 @@ export function PkbSessionProvider({ children, service: injectedService }: PkbSe
       taxYears,
       machineState,
       activeDocument,
+      notifications,
+      unreadNotificationCount,
+      isLoadingNotificationDemo,
+      hasNotificationDemoError,
+      hasVehicleLoadError,
+      reloadNotifications,
+      markNotificationsRead,
+      openNotificationDocument,
       isLoadingVehicles,
       isLoadingPaidHistory,
       isLoadingTaxYears,

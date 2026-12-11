@@ -9,6 +9,7 @@ export {
   CardVar8,
   CardVar9,
   CardVar10,
+  QuickMenuGrid,
   CARD_VARIANT_META,
   type CardVar1Props,
   type CardVar2Props,
@@ -132,11 +133,13 @@ import { CARD_VARIANT_META } from './CardVariants'
 import { DIALOG_VARIANT_META } from './DialogVariants'
 import { EMPTY_VARIANT_META } from './EmptyVariants'
 import { INPUT_VARIANT_META } from './InputVariants'
+import { NOTIFICATION_ROW_META } from './NotificationVariants'
 import { PAGINATION_VARIANT_META } from './PaginationVariants'
 import { TABLE_VARIANT_META } from './TableVariants'
 
 export const SHARED_DS_VARIANT_META: readonly DsVariantMeta[] = [
   ...CARD_VARIANT_META,
+  NOTIFICATION_ROW_META,
   ...EMPTY_VARIANT_META,
   ...BUTTON_VARIANT_META,
   ...INPUT_VARIANT_META,
@@ -146,3 +149,9 @@ export const SHARED_DS_VARIANT_META: readonly DsVariantMeta[] = [
   ...TABLE_VARIANT_META,
   ...DIALOG_VARIANT_META,
 ] as const
+export {
+  NOTIFICATION_ROW_META,
+  NotificationList,
+  NotificationListLoading,
+  NotificationRow,
+} from './NotificationVariants'
